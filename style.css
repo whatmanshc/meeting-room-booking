@@ -380,9 +380,14 @@ label {
   color: var(--text);
 }
 
-.room-card .room-status {
-  font-size: 0.85rem;
-  font-weight: 500;
+.room-card .room-booking-detail {
+  font-size: 0.8rem;
+  color: var(--text-soft);
+  margin-top: 6px;
+  padding: 4px 6px;
+  background: rgba(255,255,255,0.7);
+  border-radius: 4px;
+  line-height: 1.4;
 }
 
 .room-card.available .room-status { color: var(--success); }
@@ -460,12 +465,52 @@ label {
   color: var(--muted);
 }
 
-footer {
-  text-align: center;
-  color: var(--muted);
-  font-size: 0.85rem;
-  margin-top: 24px;
-  padding: 16px;
+.time-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.time-slot {
+  padding: 6px 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fafafa;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+  color: var(--text);
+}
+
+.time-slot:hover:not(:disabled) {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  transform: scale(1.05);
+}
+
+.time-slot.booked {
+  background: #fee2e2;
+  color: #9ca3af;
+  text-decoration: line-through;
+  cursor: not-allowed;
+  border-color: #fecaca;
+}
+
+.time-slot.in-range {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.time-slot.start, .time-slot.end {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+  font-weight: 600;
 }
 
 .empty {
