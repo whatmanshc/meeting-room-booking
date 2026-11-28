@@ -55,15 +55,11 @@
             </select>
           </label>
           <label>วันที่<input type="date" id="date" required /></label>
-          <label>เวลาเริ่ม
-            <div class="time-picker">
-              <select id="startHour" required></select><span>:</span><select id="startMinute" required></select>
-            </div>
-          </label>
-          <label>เวลาสิ้นสุด
-            <div class="time-picker">
-              <select id="endHour" required></select><span>:</span><select id="endMinute" required></select>
-            </div>
+          <label>เวลา (คลิกเลือกช่วงเวลา)
+            <div id="timeGrid" class="time-grid"></div>
+            <input type="hidden" id="startTime" required />
+            <input type="hidden" id="endTime" required />
+            <p id="timeMsg" class="meta" style="margin-top:6px;"></p>
           </label>
           <label>จำนวนผู้เข้าประชุม<input type="number" id="attendees" min="1" required placeholder="จำนวนคน" /></label>
           <label>กลุ่มเป้าหมาย<input type="text" id="targetGroup" required placeholder="เช่น นักเรียน, ครู, ผู้ปกครอง" /></label>
