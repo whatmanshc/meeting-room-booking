@@ -26,6 +26,8 @@ const cancelEditBtn = document.getElementById('cancelEdit');
 
 const headerUserName = document.getElementById('headerUserName');
 if (headerUserName) headerUserName.textContent = localStorage.getItem('userName') || '';
+const adminLink = document.getElementById('adminLink');
+if (adminLink && (localStorage.getItem('userEmail') || '').toLowerCase() === 'whatman@shc.ac.th') adminLink.style.display = 'inline-block';
 const bookerEmailInput = document.getElementById('bookerEmail');
 if (bookerEmailInput && localStorage.getItem('userEmail')) bookerEmailInput.value = localStorage.getItem('userEmail');
 const bookerNameInput = document.getElementById('bookerName');
