@@ -93,18 +93,18 @@ label { display: flex; flex-direction: column; font-size: 0.9rem; font-weight: 5
 .calendar-day.today { font-weight: 700; border: 2px solid var(--primary); }
 .calendar-day.empty { visibility: hidden; }
 
-.room-availability { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-.room-card { border: 1px solid var(--border); border-radius: 8px; padding: 16px; text-align: center; }
+.room-availability { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.room-card { border: 1px solid var(--border); border-radius: 8px; padding: 16px; text-align: center; overflow: hidden; }
 .room-card.available { border-color: var(--success); background: #f0fdf4; }
 .room-card.booked { border-color: var(--error); background: #fef2f2; }
-.room-card .room-name { font-weight: 600; margin-bottom: 4px; }
+.room-card .room-name { font-weight: 600; margin-bottom: 4px; word-break: break-word; overflow-wrap: anywhere; line-height: 1.3; font-size: 0.95rem; }
 .room-card .room-status { font-size: 0.85rem; }
 .room-card.available .room-status { color: var(--success); }
 .room-card.booked .room-status { color: var(--error); }
 
 .bookings-list { display: flex; flex-direction: column; gap: 12px; }
 .booking-item { border: 1px solid var(--border); border-radius: 8px; padding: 16px; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
-.booking-item .room-badge { background: var(--primary); color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+.booking-item .room-badge { background: var(--primary); color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; white-space: normal; word-break: break-word; max-width: 120px; text-align: center; }
 .booking-item .details { display: flex; flex-direction: column; gap: 4px; }
 .booking-item .details strong { font-size: 1rem; }
 .booking-item .meta { font-size: 0.85rem; color: var(--muted); }
