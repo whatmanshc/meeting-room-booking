@@ -138,6 +138,8 @@ async function loadBookings(options = {}) {
     if (!data?.success) throw new Error(data?.error || 'Apps Script ตอบกลับไม่สำเร็จ');
     bookings = Array.isArray(data.bookings) ? data.bookings : [];
     canEdit = data.canEdit === true && (localStorage.getItem('userEmail') || '').toLowerCase() === 'whatman@shc.ac.th';
+    const bu = document.getElementById('bookingsUserName');
+    if (bu) bu.textContent = localStorage.getItem('userName') || '';
     renderCalendar(); renderRoomAvailability(dateInput.value || selectedDate); renderBookingsList();
     if (!silent) refreshTimeChoices();
     setConnection('เชื่อมต่อข้อมูลแล้ว');
