@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เข้าสู่ระบบ - จองห้องประชุม</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="login-container">
+    <div class="header-logo"><img src="logo_small.png" alt="โลโก้โรงเรียน" /></div>
+    <h1>📅 จองห้องประชุม</h1>
+    <p class="subtitle">โรงเรียนพระหฤทัยคอนแวนต์</p>
+
+    <div id="loginSection">
+      <h2>เข้าสู่ระบบ</h2>
+      <p class="hint">กรุณาเข้าสู่ระบบด้วยบัญชี @shc.ac.th เท่านั้น</p>
+      <div id="g_id_onload"
+           data-client_id="1083917668843-6mbdkj7h7qs38h1mur3vbh3fbde2jh0t.apps.googleusercontent.com"
+           data-callback="handleCredentialResponse"
+           data-auto_prompt="false">
+      </div>
+      <div class="g_id_signin"
+           data-type="standard"
+           data-size="large"
+           data-theme="outline"
+           data-text="signin_with"
+           data-shape="rectangular"
+           data-logo_alignment="left">
+      </div>
+      <p id="loginMsg" class="status"></p>
+    </div>
+
+    <div id="userInfo" style="display:none;">
+      <p>เข้าสู่ระบบแล้ว: <strong id="userName"></strong></p>
+      <p id="userEmail" class="meta"></p>
+      <button id="signOutBtn" class="btn btn-secondary">ออกจากระบบ</button>
+    </div>
+  </div>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="auth.js"></script>
+</body>
+</html>

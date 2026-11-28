@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>จองห้องประชุม</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-logo"><img src="logo_small.png" alt="โลโก้โรงเรียน" /></div>
+    <h1>📅 จองห้องประชุม</h1>
+    <p class="subtitle">ระบบจองห้องประชุมออนไลน์ — โรงเรียนพระหฤทัยคอนแวนต์</p>
+    <div class="user-bar">
+      <span id="headerUserName"></span>
+      <button id="headerSignOut" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="connStatus" class="status" role="status" aria-live="polite">กำลังเชื่อมต่อฐานข้อมูล...</p>
+
+    <section class="card">
+      <div class="list-header">
+        <h2>📆 ปฏิทินการจอง</h2>
+        <div class="calendar-nav">
+          <button id="prevMonth" class="btn btn-secondary">◀</button>
+          <span id="currentMonth" class="month-label"></span>
+          <button id="nextMonth" class="btn btn-secondary">▶</button>
+        </div>
+      </div>
+      <div id="calendarGrid" class="calendar-grid"></div>
+    </section>
+
+    <section class="card">
+      <h2>🏠 ห้องว่าง — <span id="selectedDateLabel"></span></h2>
+      <div id="roomAvailability" class="room-availability"></div>
+    </section>
+
+    <section class="card">
+      <h2>➕ จองห้องประชุม</h2>
+      <form id="bookingForm">
+        <div class="form-grid">
+          <label>ชื่อผู้จอง<input type="text" id="bookerName" required placeholder="ชื่อ-นามสกุล" /></label>
+          <label>อีเมล<input type="email" id="bookerEmail" required placeholder="email@example.com" /></label>
+          <label>เบอร์โทรศัพท์<input type="tel" id="phone" required placeholder="0xx-xxx-xxxx" /></label>
+          <label>ห้องประชุม
+            <select id="room" required>
+              <option value="">-- เลือกห้อง --</option>
+              <option value="หอประชุม 1">หอประชุม 1</option>
+              <option value="หอประชุม 2">หอประชุม 2</option>
+              <option value="หอประชุม 3">หอประชุม 3</option>
+              <option value="หอประชุม SacredHeartAuditorium">หอประชุม SacredHeartAuditorium</option>
+              <option value="หอประชุมอื่นๆ">หอประชุมอื่นๆ</option>
+            </select>
+          </label>
+          <label>วันที่<input type="date" id="date" required /></label>
+          <label>เวลาเริ่ม
+            <div class="time-picker">
+              <select id="startHour" required></select><span>:</span><select id="startMinute" required></select>
+            </div>
+          </label>
+          <label>เวลาสิ้นสุด
+            <div class="time-picker">
+              <select id="endHour" required></select><span>:</span><select id="endMinute" required></select>
+            </div>
+          </label>
+          <label>จำนวนผู้เข้าประชุม<input type="number" id="attendees" min="1" required placeholder="จำนวนคน" /></label>
+          <label>กลุ่มเป้าหมาย<input type="text" id="targetGroup" required placeholder="เช่น นักเรียน, ครู, ผู้ปกครอง" /></label>
+        </div>
+        <label>รายการอุปกรณ์ที่ขอใช้<textarea id="equipment" rows="2" required placeholder="เช่น โปรเจคเตอร์, ไมโครโฟน, โต๊ะ, ฯลฯ"></textarea></label>
+        <label>วัตถุประสงค์<textarea id="purpose" rows="3" required placeholder="รายละเอียดการประชุม"></textarea></label>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">จองห้องประชุม</button>
+          <button type="button" id="cancelEdit" class="btn btn-secondary" hidden>ยกเลิกการแก้ไข</button>
+        </div>
+      </form>
+      <p id="formMsg" class="status" role="status" aria-live="assertive"></p>
+    </section>
+
+    <section class="card">
+      <div class="list-header">
+        <h2>📋 รายการจองทั้งหมด</h2>
+        <button id="refreshBtn" class="btn btn-secondary">🔄 รีเฟรช</button>
+      </div>
+      <div id="bookingsList" class="bookings-list"><p class="empty">กำลังโหลด...</p></div>
+    </section>
+  </main>
+
+  <footer><p>ข้อมูลจัดเก็บใน Google Sheet ของคุณ</p></footer>
+
+  <script>
+    if (localStorage.getItem('isLoggedIn') !== 'true' || !localStorage.getItem('googleCredential')) {
+      window.location.href = 'login.html';
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
