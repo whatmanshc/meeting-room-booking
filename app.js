@@ -182,8 +182,10 @@ function renderRoomAvailability(date) {
   }).join('');
 }
 function renderBookingsList() {
-  if (!bookings.length) { bookingsList.innerHTML = '<p class="empty">ยังไม่มีการจอง</p>'; return; }
-  const sorted = [...bookings].sort((a,b) => (bookingDate(a)+field(a,'StartTime','startTime')).localeCompare(bookingDate(b)+field(b,'StartTime','startTime')));
+  const userEmail = (localStorage.getItem('userEmail') || '').toLowerCase();
+  const mine = bookings.filter(b => (field(b, 'Email', 'email') || '').toLowerCase() === userEmail);
+  if (!mine.length) { bookingsList.innerHTML = '<p class="empty">ยังไม่มีการจองของคุณ</p>'; return; }
+  const sorted = [...mine].sort((a,b) => (bookingDate(a)+field(a,'StartTime','startTime')).localeCompare(bookingDate(b)+field(b,'StartTime','startTime')));
   bookingsList.innerHTML = sorted.map(b => `<div class="booking-item"><span class="room-badge">${escapeHtml(field(b,'Room','room'))}</span><div class="details"><strong>${escapeHtml(field(b,'BookerName','bookerName'))}</strong><div class="meta">📅 ${escapeHtml(bookingDate(b))} &nbsp; ⏰ ${escapeHtml(timeLabel(field(b,'StartTime','startTime')))}–${escapeHtml(timeLabel(field(b,'EndTime','endTime')))}</div>${field(b,'Attendees','attendees')?`<div class="meta">👥 ${escapeHtml(field(b,'Attendees','attendees'))} คน</div>`:''}${field(b,'TargetGroup','targetGroup')?`<div class="meta">🎯 ${escapeHtml(field(b,'TargetGroup','targetGroup'))}</div>`:''}${field(b,'Equipment','equipment')?`<div class="meta">🔧 ${escapeHtml(field(b,'Equipment','equipment'))}</div>`:''}${field(b,'Purpose','purpose')?`<div class="meta">📝 ${escapeHtml(field(b,'Purpose','purpose'))}</div>`:''}<div class="meta">📞 ${escapeHtml(field(b,'Phone','phone') || 'ไม่ระบุ')}</div>${field(b,'Email','email')?`<div class="meta">✉️ ${escapeHtml(field(b,'Email','email'))}</div>`:''}${canEdit ? `<div class="booking-actions"><button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-row="${Number(b.Row)}">✏️ แก้ไข</button><button type="button" class="btn btn-danger btn-sm" data-action="delete" data-row="${Number(b.Row)}">🗑️ ลบ</button></div>` : ''}</div></div>`).join('');
 }
 function populateTimeSelects() {
