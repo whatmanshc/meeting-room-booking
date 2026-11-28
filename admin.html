@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>จัดการห้องประชุม - Admin</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-logo"><img src="logo_small.png" alt="โลโก้โรงเรียน" /></div>
+    <h1>🛠️ จัดการห้องประชุม</h1>
+    <p class="subtitle">หน้าผู้ดูแลระบบ — โรงเรียนพระหฤทัยคอนแวนต์</p>
+    <div class="user-bar">
+      <span id="headerUserName"></span>
+      <a href="index.html" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">← กลับหน้าจอง</a>
+      <button id="headerSignOut" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="connStatus" class="status" role="status" aria-live="polite">กำลังเชื่อมต่อฐานข้อมูล...</p>
+
+    <section class="card">
+      <div class="list-header">
+        <h2>📅 เลือกวันที่</h2>
+      </div>
+      <input type="date" id="adminDate" style="max-width:260px;" />
+    </section>
+
+    <section class="card">
+      <div class="list-header">
+        <h2>📋 รายการจองทั้งหมด</h2>
+        <button id="refreshBtn" class="btn btn-secondary">🔄 รีเฟรช</button>
+      </div>
+      <div id="bookingsList" class="bookings-list"><p class="empty">กำลังโหลด...</p></div>
+    </section>
+  </main>
+
+  <footer><p>ข้อมูลจัดเก็บใน Google Sheet ของคุณ</p></footer>
+
+  <script>
+    if (localStorage.getItem('isLoggedIn') !== 'true' || !localStorage.getItem('googleCredential')) {
+      window.location.href = 'login.html';
+    }
+    if ((localStorage.getItem('userEmail') || '').toLowerCase() !== 'whatman@shc.ac.th') {
+      window.location.href = 'index.html';
+    }
+  </script>
+  <script src="admin.js"></script>
+</body>
+</html>
