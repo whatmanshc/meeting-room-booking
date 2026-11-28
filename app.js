@@ -179,7 +179,7 @@ function renderRoomAvailability(date) {
   selectedDateLabel.textContent = date || '';
   roomAvailability.innerHTML = ROOMS.map(room => {
     const items = bookings.filter(b => bookingDate(b) === date && field(b, 'Room', 'room') === room);
-    const details = items.map(b => `<div class="meta">${escapeHtml(timeLabel(field(b,'StartTime','startTime')))}–${escapeHtml(timeLabel(field(b,'EndTime','endTime')))} ${escapeHtml(field(b,'BookerName','bookerName'))}</div>`).join('');
+    const details = items.map(b => `<div class="room-booking-detail">⏰ ${escapeHtml(timeLabel(field(b,'StartTime','startTime')))}–${escapeHtml(timeLabel(field(b,'EndTime','endTime')))} &nbsp; 👤 ${escapeHtml(field(b,'BookerName','bookerName'))}</div>`).join('');
     return `<div class="room-card ${items.length?'booked':'available'}"><div class="room-name">${escapeHtml(room)}</div><div class="room-status">${items.length ? `จองแล้ว ${items.length} รายการ` : 'ว่าง'}</div>${details}</div>`;
   }).join('');
 }
