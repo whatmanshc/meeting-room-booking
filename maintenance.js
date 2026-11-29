@@ -73,7 +73,7 @@ function renderMaintenanceList() {
   var userEmail = (localStorage.getItem('userEmail') || '').toLowerCase();
   var mine = data.filter(function(b) { return (field(b, 'อีเมล') || '').toLowerCase() === userEmail; });
   if (!mine.length) { maintList.innerHTML = '<p class="empty">ยังไม่มีงานซ่อมบำรุงของคุณ</p>'; return; }
-  var sorted = mine.slice().sort(function(a, b) { return String(b['วันที่แจ้ง'] || '').localeCompare(String(a['วันที่แจ้ง'] || '')); });
+  var sorted = mine.slice().sort(function(a, b) { return String(b['วันที่'] || b['วันที่แจ้ง'] || '').localeCompare(String(a['วันที่'] || a['วันที่แจ้ง'] || '')); });
   var html = '';
   for (var i = 0; i < sorted.length; i++) {
     var b = sorted[i];
@@ -81,7 +81,7 @@ function renderMaintenanceList() {
     var statusColor = status === 'เสร็จ' ? '#10b981' : status === 'กำลังซ่อม' ? '#3b82f6' : '#f59e0b';
     html += '<div class="booking-item"><div class="details">';
     html += '<strong>' + escapeHtml(field(b, 'สถานที่')) + '</strong>';
-    html += '<div class="meta">📅 ' + escapeHtml(String(field(b, 'วันที่แจ้ง'))) + '</div>';
+    html += '<div class="meta">📅 ' + escapeHtml(String(field(b, 'วันที่') || field(b, 'วันที่แจ้ง'))) + '</div>';
     html += '<div class="meta">👤 ' + escapeHtml(field(b, 'ชื่อผู้แจ้ง')) + ' &nbsp; ✉️ ' + escapeHtml(field(b, 'อีเมล')) + '</div>';
     html += '<div class="meta">📞 ' + escapeHtml(field(b, 'เบอร์โทร') || 'ไม่ระบุ') + '</div>';
     html += '<div class="meta">🔧 งาน: ' + escapeHtml(field(b, 'งาน')) + ' — ' + escapeHtml(field(b, 'ประเภท')) + '</div>';
@@ -111,7 +111,7 @@ function submitMaintenance() {
     'งาน': document.getElementById('workType').value,
     'ประเภท': document.getElementById('workSubType').value,
     'สถานะ': 'รับแจ้งข้อมูล',
-    'วันที่แจ้ง': now.toLocaleDateString('th-TH') + ' ' + now.toLocaleTimeString('th-TH'),
+    'วันที่': now.toLocaleDateString('th-TH') + ' ' + now.toLocaleTimeString('th-TH'),
     'รายละเอียด': document.getElementById('details').value.trim(),
     'หมายเหตุ': ''
   };
