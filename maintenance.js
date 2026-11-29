@@ -30,11 +30,11 @@ if (workTypeSelect && workSubTypeSelect) {
   });
 }
 
-maintenanceForm?.addEventListener('submit', e => { e.preventDefault(); submitMaintenance(); });
-refreshBtn?.addEventListener('click', loadMaintenance);
+if (maintenanceForm) { maintenanceForm.addEventListener('submit', function(e) { e.preventDefault(); submitMaintenance(); }); }
+if (refreshBtn) { refreshBtn.addEventListener('click', loadMaintenance); }
 
-function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function field(b, key) { return b[key] ?? ''; }
+function escapeHtml(s) { return String(s != null ? s : '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function field(b, key) { var v = b[key]; return v != null ? v : ''; }
 
 function jsonp(url, timeoutMs = 15000, idToken = '') {
   return new Promise((resolve, reject) => {
@@ -53,7 +53,7 @@ async function loadMaintenance() {
   if (maintList) maintList.innerHTML = '<p class="empty">กำลังโหลด...</p>';
   try {
     const data = await jsonp(API_URL, 15000, localStorage.getItem('googleCredential') || '');
-    if (!data?.success) throw new Error(data?.error || 'Apps Script ตอบกลับไม่สำเร็จ');
+    if (!data || !data.success) throw new Error((data && data.error) || 'Apps Script ตอบกลับไม่สำเร็จ');
     window._maintData = Array.isArray(data.data) ? data.data : [];
     renderMaintenanceList();
     if (connStatus) { connStatus.textContent = 'เชื่อมต่อข้อมูลแล้ว'; connStatus.className = 'status success'; }
