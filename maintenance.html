@@ -81,6 +81,26 @@
       if (al) al.style.display = 'inline-block';
     }
   </script>
-  <script src="maintenance.js?v=3"></script>
+  <script>
+    // Inline dropdown handler to ensure it works regardless of cache
+    var workSubTypes = {
+      'งานระบบเครือข่าย': ['ติดตั้ง wifi', 'internet', 'Lan', 'อื่นๆ'],
+      'งานติดตั้งอุปกรณ์': ['คอมพิวเตอร์', 'ทีวี', 'อุปกรณ์ต่อพ่วง', 'เครื่องเสียง', 'printer', 'cctvกล้องวงจรปิด', 'อื่นๆ'],
+      'งานซ่อมบำรุง': ['คอมพิวเตอร์', 'ทีวี', 'อุปกรณ์ต่อพ่วง', 'เครื่องเสียง', 'software', 'cctvกล้องวงจรปิด', 'อื่นๆ']
+    };
+    function updateSubType() {
+      var wt = document.getElementById('workType');
+      var wst = document.getElementById('workSubType');
+      if (wt && wst) {
+        var subs = workSubTypes[wt.value] || [];
+        wst.innerHTML = '<option value="">-- เลือกประเภท --</option>' + subs.map(function(s){ return '<option value="' + s + '">' + s + '</option>'; }).join('');
+      }
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+      var wt = document.getElementById('workType');
+      if (wt) { wt.addEventListener('change', updateSubType); updateSubType(); }
+    });
+  </script>
+  <script src="maintenance.js?v=4"></script>
 </body>
 </html>
