@@ -71,12 +71,9 @@ function renderMaintenanceList() {
   if (!mine.length) { maintList.innerHTML = '<p class="empty">ยังไม่มีงานซ่อมบำรุงของคุณ</p>'; return; }
   const sorted = [...mine].sort((a,b) => String(b['วันที่แจ้ง']||'').localeCompare(String(a['วันที่แจ้ง']||''));
   maintList.innerHTML = sorted.map(b => {
-    const urgency = field(b, 'ความเร่งด่วน') || 'ปกติ';
     const status = field(b, 'สถานะ') || 'รับแจ้ง';
-    const urgencyColor = urgency === 'เร่งด่วน' ? '#dc2626' : urgency === 'ด่วน' ? '#f59e0b' : '#10b981';
     const statusColor = status === 'เสร็จ' ? '#10b981' : status === 'กำลังซ่อม' ? '#3b82f6' : '#f59e0b';
     return `<div class="booking-item">
-      <span class="room-badge" style="background:${urgencyColor};">${escapeHtml(urgency)}</span>
       <div class="details">
         <strong>${escapeHtml(field(b, 'สถานที่'))}</strong>
         <div class="meta">📅 ${escapeHtml(String(field(b, 'วันที่แจ้ง')))}</div>
@@ -107,7 +104,6 @@ async function submitMaintenance() {
     'สถานที่': document.getElementById('location').value.trim(),
     'งาน': document.getElementById('workType').value,
     'ประเภท': document.getElementById('workSubType').value,
-    'ความเร่งด่วน': document.getElementById('urgency').value,
     'สถานะ': 'รับแจ้ง',
     'วันที่แจ้ง': now.toLocaleDateString('th-TH') + ' ' + now.toLocaleTimeString('th-TH'),
     'รายละเอียด': document.getElementById('details').value.trim(),
@@ -132,7 +128,7 @@ async function submitMaintenance() {
 async function deleteMaintenance(row) {
   const b = (window._maintData || []).find(x => Number(x.Row) === row);
   if (!b) return alert('ไม่พบรายการนี้');
-  const label = `${field(b,'ชื่อผู้แจ้ง')} — ${field(b,'สถานที่')} (${field(b,'ความเร่งด่วน')})`;
+  const label = `${field(b,'ชื่อผู้แจ้ง')} — ${field(b,'สถานที่')}`;
   if (!window.confirm(`ต้องการลบรายการนี้หรือไม่?\n${label}`)) return;
   const body = JSON.stringify({ action:'delete', row });
   try {
@@ -150,5 +146,7 @@ const emailInput = document.getElementById('requesterEmail');
 if (emailInput) emailInput.value = localStorage.getItem('userEmail') || '';
 const maintUserName = document.getElementById('maintUserName');
 if (maintUserName) maintUserName.textContent = localStorage.getItem('userName') || '';
+const maintUserEmail = document.getElementById('maintUserEmail');
+if (maintUserEmail) maintUserEmail.textContent = localStorage.getItem('userEmail') || '';
 
 loadMaintenance();
