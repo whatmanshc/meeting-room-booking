@@ -96,10 +96,10 @@
         wst.innerHTML = '<option value="">-- เลือกประเภท --</option>' + subs.map(function(s){ return '<option value="' + s + '">' + s + '</option>'; }).join('');
       }
     }
-    document.addEventListener('DOMContentLoaded', function() {
+    (function() {
       var wt = document.getElementById('workType');
       if (wt) { wt.addEventListener('change', updateSubType); updateSubType(); }
-    });
+    })();
   </script>
   <script src="maintenance.js?v=4"></script>
 </body>
