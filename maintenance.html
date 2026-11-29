@@ -46,13 +46,7 @@
               <option value="">-- เลือกประเภท --</option>
             </select>
           </label>
-          <label>ความเร่งด่วน
-            <select id="urgency" required>
-              <option value="ปกติ">ปกติ</option>
-              <option value="ด่วน">ด่วน</option>
-              <option value="เร่งด่วน">เร่งด่วน</option>
-            </select>
-          </label>
+
           <label>สถานะ
             <input type="text" id="status" value="รับแจ้ง" readonly />
           </label>
@@ -68,7 +62,7 @@
 
     <section class="card">
       <div class="list-header">
-        <h2>📋 รายการซ่อมบำรุงของคุณ (<span id="maintUserName"></span>)</h2>
+        <h2>📋 รายการซ่อมบำรุงของคุณ (<span id="maintUserName"></span> — <span id="maintUserEmail"></span>)</h2>
         <button id="refreshBtn" class="btn btn-secondary">🔄 รีเฟรช</button>
       </div>
       <div id="maintList" class="bookings-list"><p class="empty">กำลังโหลด...</p></div>
