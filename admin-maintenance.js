@@ -90,7 +90,13 @@ function renderMaintenanceList() {
     html += '<div class="meta">👤 ' + escapeHtml(name) + ' &nbsp; ✉️ ' + escapeHtml(email) + '</div>';
     html += '<div class="meta">📞 ' + escapeHtml(phone || 'ไม่ระบุ') + '</div>';
     html += '<div class="meta">📝 ' + escapeHtml(details) + '</div>';
-    html += '<div class="meta">สถานะ: <span style="color:' + statusColor + ';font-weight:600;">' + escapeHtml(status) + '</span></div>';
+    html += '<div class="meta">สถานะ: <select class="status-select" data-row="' + Number(b.Row) + '" style="padding:4px 8px;border-radius:6px;border:1px solid #ccc;">';
+    var statusOptions = ['รับแจ้งข้อมูล', 'เรียบร้อย', 'ไม่เรียบร้อย', 'รอเคลม', 'รอเบิก', 'อื่น'];
+    for (var si = 0; si < statusOptions.length; si++) {
+      var sel = (statusOptions[si] === status) ? ' selected' : '';
+      html += '<option value="' + statusOptions[si] + '"' + sel + '>' + statusOptions[si] + '</option>';
+    }
+    html += '</select></div>';
     html += '<div class="booking-actions"><button type="button" class="btn btn-danger btn-sm" data-action="delete" data-row="' + Number(b.Row) + '">🗑️ ลบ</button></div>';
     html += '</div></div>';
   }
@@ -101,6 +107,36 @@ function renderMaintenanceList() {
       btns[j].addEventListener('click', function() { deleteMaintenance(row); });
     })(Number(btns[j].dataset.row));
   }
+  // Attach change listeners to status selects
+  var selects = maintList.querySelectorAll('.status-select');
+  for (var k = 0; k < selects.length; k++) {
+    (function(sel) {
+      sel.addEventListener('change', function() {
+        updateStatus(Number(sel.dataset.row), sel.value);
+      });
+    })(selects[k]);
+  }
+}
+
+function updateStatus(row, newStatus) {
+  var b = null;
+  var data = window._maintData || [];
+  for (var i = 0; i < data.length; i++) {
+    if (Number(data[i].Row) === row) { b = data[i]; break; }
+  }
+  if (!b) return;
+  var body = JSON.stringify({ action: 'update', row: row, updates: { 'สถานะ': newStatus } });
+  fetch(API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body }).then(function() {
+    // Update local data
+    b['สถานะ'] = newStatus;
+    var label = (field(b, 'ผู้แจ้ง') || field(b, 'ชื่อผู้แจ้ง')) + ' — สถานะเปลี่ยนเป็น ' + newStatus;
+    // Show feedback
+    var msg = document.getElementById('connStatus');
+    if (msg) { msg.textContent = '✅ เปลี่ยนสถานะเป็น "' + newStatus + '" แล้ว'; msg.className = 'status success'; }
+  }).catch(function(err) {
+    var msg = document.getElementById('connStatus');
+    if (msg) { msg.textContent = '❌ เปลี่ยนสถานะไม่สำเร็จ'; msg.className = 'status error'; }
+  });
 }
 
 function deleteMaintenance(row) {
