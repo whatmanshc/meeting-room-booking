@@ -33,7 +33,10 @@ if (workTypeSelect && workSubTypeSelect) {
 if (maintenanceForm) { maintenanceForm.addEventListener('submit', function(e) { e.preventDefault(); submitMaintenance(); }); }
 if (refreshBtn) { refreshBtn.addEventListener('click', loadMaintenance); }
 
-function escapeHtml(s) { return String(s != null ? s : '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escapeHtml(s) {
+  var str = s != null ? String(s) : '';
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 function field(b, key) { var v = b[key]; return v != null ? v : ''; }
 
 function jsonp(url, timeoutMs, idToken) {
