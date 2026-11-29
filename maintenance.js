@@ -87,7 +87,7 @@ async function submitMaintenance() {
     'สถานที่': document.getElementById('location').value.trim(),
     'ความเร่งด่วน': document.getElementById('urgency').value,
     'สถานะ': document.getElementById('status').value,
-    'วันที่แจ้ง': document.getElementById('date').value,
+    'วันที่แจ้ง': new Date().toLocaleString('th-TH'),
     'รายละเอียดปัญหา': document.getElementById('issue').value.trim(),
     'อุปกรณ์ที่เกี่ยวข้อง': document.getElementById('equipment').value.trim()
   };
@@ -122,8 +122,6 @@ async function deleteMaintenance(row) {
 }
 
 // init
-const dateInput = document.getElementById('date');
-if (dateInput) dateInput.value = new Date().toISOString().slice(0,10);
 const nameInput = document.getElementById('requesterName');
 if (nameInput) nameInput.value = localStorage.getItem('userName') || '';
 const emailInput = document.getElementById('requesterEmail');
