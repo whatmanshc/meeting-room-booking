@@ -60,7 +60,6 @@ function renderMaintenanceList() {
         <div class="meta">📅 ${escapeHtml(String(field(b, 'วันที่แจ้ง')))}</div>
         <div class="meta">👤 ${escapeHtml(field(b, 'ชื่อผู้แจ้ง'))} &nbsp; ✉️ ${escapeHtml(field(b, 'อีเมล'))}</div>
         <div class="meta">📞 ${escapeHtml(field(b, 'เบอร์โทร') || 'ไม่ระบุ')}</div>
-        <div class="meta">🔧 งาน: ${escapeHtml(field(b, 'งาน'))} — ${escapeHtml(field(b, 'ประเภท'))}</div>
         <div class="meta">📝 ${escapeHtml(field(b, 'รายละเอียด'))}</div>
         <div class="meta">สถานะ: <span style="color:${statusColor};font-weight:600;">${escapeHtml(status)}</span></div>
         ${field(b, 'หมายเหตุ') ? `<div class="meta">📌 หมายเหตุ: ${escapeHtml(field(b, 'หมายเหตุ'))}</div>` : ''}
@@ -83,8 +82,6 @@ async function submitMaintenance() {
     'อีเมล': document.getElementById('requesterEmail').value.trim(),
     'เบอร์โทร': document.getElementById('phone').value.trim(),
     'สถานที่': document.getElementById('location').value.trim(),
-    'งาน': document.getElementById('workType').value,
-    'ประเภท': document.getElementById('workSubType').value,
     'สถานะ': 'รับแจ้ง',
     'วันที่แจ้ง': now.toLocaleDateString('th-TH') + ' ' + now.toLocaleTimeString('th-TH'),
     'รายละเอียด': document.getElementById('details').value.trim(),
