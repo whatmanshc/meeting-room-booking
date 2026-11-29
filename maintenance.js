@@ -12,6 +12,22 @@ document.getElementById('headerSignOut')?.addEventListener('click', () => {
   window.location.href = 'login.html';
 });
 
+// Work type -> sub-type mapping
+const workSubTypes = {
+  'งานระบบเครือข่าย': ['ติดตั้ง wifi', 'internet', 'Lan', 'อื่นๆ'],
+  'งานติดตั้งอุปกรณ์': ['คอมพิวเตอร์', 'ทีวี', 'อุปกรณ์ต่อพ่วง', 'เครื่องเสียง', 'printer', 'cctvกล้องวงจรปิด', 'อื่นๆ'],
+  'งานซ่อมบำรุง': ['คอมพิวเตอร์', 'ทีวี', 'อุปกรณ์ต่อพ่วง', 'เครื่องเสียง', 'software', 'cctvกล้องวงจรปิด', 'อื่นๆ']
+};
+
+const workTypeSelect = document.getElementById('workType');
+const workSubTypeSelect = document.getElementById('workSubType');
+if (workTypeSelect && workSubTypeSelect) {
+  workTypeSelect.addEventListener('change', () => {
+    const subs = workSubTypes[workTypeSelect.value] || [];
+    workSubTypeSelect.innerHTML = '<option value="">-- เลือกประเภท --</option>' + subs.map(s => `<option value="${s}">${s}</option>`).join('');
+  });
+}
+
 maintenanceForm?.addEventListener('submit', e => { e.preventDefault(); submitMaintenance(); });
 refreshBtn?.addEventListener('click', loadMaintenance);
 
@@ -60,6 +76,7 @@ function renderMaintenanceList() {
         <div class="meta">📅 ${escapeHtml(String(field(b, 'วันที่แจ้ง')))}</div>
         <div class="meta">👤 ${escapeHtml(field(b, 'ชื่อผู้แจ้ง'))} &nbsp; ✉️ ${escapeHtml(field(b, 'อีเมล'))}</div>
         <div class="meta">📞 ${escapeHtml(field(b, 'เบอร์โทร') || 'ไม่ระบุ')}</div>
+        <div class="meta">🔧 งาน: ${escapeHtml(field(b, 'งาน'))} — ${escapeHtml(field(b, 'ประเภท'))}</div>
         <div class="meta">📝 ${escapeHtml(field(b, 'รายละเอียด'))}</div>
         <div class="meta">สถานะ: <span style="color:${statusColor};font-weight:600;">${escapeHtml(status)}</span></div>
         ${field(b, 'หมายเหตุ') ? `<div class="meta">📌 หมายเหตุ: ${escapeHtml(field(b, 'หมายเหตุ'))}</div>` : ''}
@@ -82,6 +99,8 @@ async function submitMaintenance() {
     'อีเมล': document.getElementById('requesterEmail').value.trim(),
     'เบอร์โทร': document.getElementById('phone').value.trim(),
     'สถานที่': document.getElementById('location').value.trim(),
+    'งาน': document.getElementById('workType').value,
+    'ประเภท': document.getElementById('workSubType').value,
     'สถานะ': 'รับแจ้ง',
     'วันที่แจ้ง': now.toLocaleDateString('th-TH') + ' ' + now.toLocaleTimeString('th-TH'),
     'รายละเอียด': document.getElementById('details').value.trim(),
