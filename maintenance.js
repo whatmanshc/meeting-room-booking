@@ -12,10 +12,28 @@ document.getElementById('headerSignOut')?.addEventListener('click', () => {
   window.location.href = 'login.html';
 });
 
+// Work type -> sub-type mapping
+const workSubTypes = {
+  'VDO': ['ตัดต่อ VDO', 'บันทึก VDO', 'ถ่าย VDO', 'อื่นๆ'],
+  'สติกเกอร์': ['ออกแบบสติกเกอร์', 'พิมพ์สติกเกอร์', 'ติดสติกเกอร์', 'อื่นๆ'],
+  'ถ่ายภาพ': ['ถ่ายภาพกิจกรรม', 'ถ่ายภาพนิ่ง', 'ถ่ายภาพหมู่', 'อื่นๆ'],
+  'ซ่อมบำรุง': ['ซ่อมคอมพิวเตอร์', 'ซ่อมเครื่องเสียง', 'ซ่อมโปรเจคเตอร์', 'ซ่อมแอร์', 'ซ่อมไฟ', 'อื่นๆ'],
+  'จองห้อง': ['จองห้องประชุม', 'จองห้องเรียน', 'อื่นๆ'],
+  'ขออนุมัติ TV': ['ขออนุมัติออกอากาศ', 'ขออนุมัติโฆษณา', 'อื่นๆ']
+};
+
+const workTypeSelect = document.getElementById('workType');
+const workSubTypeSelect = document.getElementById('workSubType');
+if (workTypeSelect && workSubTypeSelect) {
+  workTypeSelect.addEventListener('change', () => {
+    const subs = workSubTypes[workTypeSelect.value] || [];
+    workSubTypeSelect.innerHTML = '<option value="">-- เลือกประเภท --</option>' + subs.map(s => `<option value="${s}">${s}</option>`).join('');
+  });
+}
+
 maintenanceForm?.addEventListener('submit', e => { e.preventDefault(); submitMaintenance(); });
 refreshBtn?.addEventListener('click', loadMaintenance);
 
-function formatDate(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function field(b, key) { return b[key] ?? ''; }
 
@@ -54,7 +72,7 @@ function renderMaintenanceList() {
   const sorted = [...mine].sort((a,b) => String(b['วันที่แจ้ง']||'').localeCompare(String(a['วันที่แจ้ง']||''));
   maintList.innerHTML = sorted.map(b => {
     const urgency = field(b, 'ความเร่งด่วน') || 'ปกติ';
-    const status = field(b, 'สถานะ') || 'รอดำเนินการ';
+    const status = field(b, 'สถานะ') || 'รับแจ้ง';
     const urgencyColor = urgency === 'เร่งด่วน' ? '#dc2626' : urgency === 'ด่วน' ? '#f59e0b' : '#10b981';
     const statusColor = status === 'เสร็จ' ? '#10b981' : status === 'กำลังซ่อม' ? '#3b82f6' : '#f59e0b';
     return `<div class="booking-item">
@@ -64,9 +82,10 @@ function renderMaintenanceList() {
         <div class="meta">📅 ${escapeHtml(String(field(b, 'วันที่แจ้ง')))}</div>
         <div class="meta">👤 ${escapeHtml(field(b, 'ชื่อผู้แจ้ง'))} &nbsp; ✉️ ${escapeHtml(field(b, 'อีเมล'))}</div>
         <div class="meta">📞 ${escapeHtml(field(b, 'เบอร์โทร') || 'ไม่ระบุ')}</div>
-        <div class="meta">📝 ${escapeHtml(field(b, 'รายละเอียดปัญหา'))}</div>
-        ${field(b, 'อุปกรณ์ที่เกี่ยวข้อง') ? `<div class="meta">🔧 ${escapeHtml(field(b, 'อุปกรณ์ที่เกี่ยวข้อง'))}</div>` : ''}
+        <div class="meta">🔧 งาน: ${escapeHtml(field(b, 'งาน'))} — ${escapeHtml(field(b, 'ประเภท'))}</div>
+        <div class="meta">📝 ${escapeHtml(field(b, 'รายละเอียด'))}</div>
         <div class="meta">สถานะ: <span style="color:${statusColor};font-weight:600;">${escapeHtml(status)}</span></div>
+        ${field(b, 'หมายเหตุ') ? `<div class="meta">📌 หมายเหตุ: ${escapeHtml(field(b, 'หมายเหตุ'))}</div>` : ''}
         <div class="booking-actions">
           <button type="button" class="btn btn-danger btn-sm" data-action="delete" data-row="${Number(b.Row)}">🗑️ ลบ</button>
         </div>
@@ -79,17 +98,20 @@ function renderMaintenanceList() {
 }
 
 async function submitMaintenance() {
+  const now = new Date();
   const payload = {
     action: 'add',
     'ชื่อผู้แจ้ง': document.getElementById('requesterName').value.trim(),
     'อีเมล': document.getElementById('requesterEmail').value.trim(),
     'เบอร์โทร': document.getElementById('phone').value.trim(),
     'สถานที่': document.getElementById('location').value.trim(),
+    'งาน': document.getElementById('workType').value,
+    'ประเภท': document.getElementById('workSubType').value,
     'ความเร่งด่วน': document.getElementById('urgency').value,
-    'สถานะ': document.getElementById('status').value,
-    'วันที่แจ้ง': new Date().toLocaleString('th-TH'),
-    'รายละเอียดปัญหา': document.getElementById('issue').value.trim(),
-    'อุปกรณ์ที่เกี่ยวข้อง': document.getElementById('equipment').value.trim()
+    'สถานะ': 'รับแจ้ง',
+    'วันที่แจ้ง': now.toLocaleDateString('th-TH') + ' ' + now.toLocaleTimeString('th-TH'),
+    'รายละเอียด': document.getElementById('details').value.trim(),
+    'หมายเหตุ': ''
   };
   const msg = document.getElementById('formMsg');
   if (msg) { msg.textContent = 'กำลังส่งข้อมูล...'; msg.className = 'status'; }
@@ -98,9 +120,9 @@ async function submitMaintenance() {
     await fetch(API_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body });
     if (msg) { msg.textContent = '✅ แจ้งซ่อมสำเร็จ'; msg.className = 'status success'; }
     document.getElementById('maintenanceForm').reset();
-    document.getElementById('date').value = new Date().toISOString().slice(0,10);
     document.getElementById('requesterName').value = localStorage.getItem('userName') || '';
     document.getElementById('requesterEmail').value = localStorage.getItem('userEmail') || '';
+    document.getElementById('status').value = 'รับแจ้ง';
     setTimeout(loadMaintenance, 2000);
   } catch (err) {
     if (msg) { msg.textContent = `❌ ส่งไม่สำเร็จ: ${err.message}`; msg.className = 'status error'; }
