@@ -91,6 +91,16 @@
   <footer><p>ข้อมูลจัดเก็บใน Google Sheet ของคุณ</p></footer>
 
   <script>
+    if (/Line\//i.test(navigator.userAgent)) {
+      document.addEventListener('DOMContentLoaded', () => {
+        const msg = document.createElement('div');
+        msg.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:Prompt,sans-serif;';
+        msg.innerHTML = '<h2 style="color:#dc2626;margin-bottom:12px;">กรุณาเปิดในเบราว์เซอร์</h2><p style="color:#475569;margin-bottom:20px;">ระบบไม่รองรับเบราว์เซอร์ในแอป LINE<br/>กรุณาคัดลอกลิงก์แล้วเปิดใน Chrome หรือ Safari</p><button onclick="navigator.clipboard.writeText(location.href).then(()=>this.textContent=\'คัดลอกแล้ว!\')" style="padding:12px 24px;background:#dc2626;color:#fff;border:none;border-radius:8px;font-size:1rem;cursor:pointer;">คัดลอกลิงก์</button>';
+        document.body.appendChild(msg);
+      });
+    }
+  </script>
+  <script>
     if (localStorage.getItem('isLoggedIn') !== 'true' || !localStorage.getItem('googleCredential')) {
       window.location.href = 'login.html';
     }
