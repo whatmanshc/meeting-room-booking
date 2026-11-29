@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบโรงเรียนพระหฤทัยคอนแวนต์</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-top: 24px;
+    }
+    .choice-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      color: var(--text);
+      display: block;
+    }
+    .choice-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+    }
+    .choice-card .icon {
+      font-size: 3rem;
+      margin-bottom: 12px;
+    }
+    .choice-card h2 {
+      font-size: 1.2rem;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .choice-card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-logo"><img src="logo_small.png" alt="โลโก้โรงเรียน" /></div>
+    <h1>📅 ระบบโรงเรียนพระหฤทัยคอนแวนต์</h1>
+    <p class="subtitle">ยินดีต้อนรับ — เลือกระบบที่ต้องการใช้งาน</p>
+    <div class="user-bar">
+      <span id="headerUserName"></span>
+      <button id="headerSignOut" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="choice-grid">
+      <a href="index.html" class="choice-card">
+        <div class="icon">📅</div>
+        <h2>จองห้องประชุม</h2>
+        <p>จองห้องประชุมออนไลน์</p>
+      </a>
+      <a href="maintenance.html" class="choice-card">
+        <div class="icon">🛠️</div>
+        <h2>งานซ่อมบำรุง</h2>
+        <p>แจ้งซ่อมบำรุงออนไลน์</p>
+      </a>
+    </div>
+  </main>
+
+  <footer><p>ระบบโรงเรียนพระหฤทัยคอนแวนต์</p></footer>
+
+  <script>
+    if (localStorage.getItem('isLoggedIn') !== 'true' || !localStorage.getItem('googleCredential')) {
+      window.location.href = 'login.html';
+    }
+    const name = localStorage.getItem('userName') || '';
+    const el = document.getElementById('headerUserName');
+    if (el) el.textContent = name;
+    document.getElementById('headerSignOut')?.addEventListener('click', () => {
+      ['userEmail', 'userName', 'userPicture', 'googleCredential', 'isLoggedIn'].forEach(k => localStorage.removeItem(k));
+      window.location.href = 'login.html';
+    });
+  </script>
+</body>
+</html>
