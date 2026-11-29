@@ -318,7 +318,7 @@ label {
 
 .calendar-day.selected {
   background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
-  color: #fff;
+  color: #fff !important;
   box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
 }
 
@@ -338,6 +338,11 @@ label {
   color: #fff;
   border: 2px solid var(--primary);
   box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
+}
+
+.calendar-day.today.selected {
+  color: #fff !important;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
 }
 
 .calendar-day.empty { visibility: hidden; background: transparent; border: none; }
