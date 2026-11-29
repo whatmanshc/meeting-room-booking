@@ -21,9 +21,7 @@ function handleCredentialResponse(response) {
 
   showUserInfo(name, email);
 
-  setTimeout(() => {
-    window.location.href = 'home.html';
-  }, 1000);
+  window.location.replace('home.html');
 }
 
 function showUserInfo(name, email) {
@@ -47,9 +45,8 @@ function signOut() {
 document.addEventListener('DOMContentLoaded', () => {
   const isLoggedIn = localStorage.getItem('isLoggedIn');
   if (isLoggedIn === 'true' && localStorage.getItem('googleCredential')) {
-    const name = localStorage.getItem('userName');
-    const email = localStorage.getItem('userEmail');
-    showUserInfo(name, email);
+    window.location.replace('home.html');
+    return;
   } else if (isLoggedIn === 'true') {
     ['userEmail', 'userName', 'userPicture', 'googleCredential', 'isLoggedIn'].forEach(k => localStorage.removeItem(k));
   }
