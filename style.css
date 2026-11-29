@@ -521,13 +521,39 @@ label {
 }
 
 @media (max-width: 640px) {
-  body { padding: 16px 10px; }
-  header { padding: 20px 12px; }
-  header h1 { font-size: 1.4rem; }
-  .card { padding: 18px; }
-  .form-grid { grid-template-columns: 1fr; }
-  .calendar-day { font-size: 0.8rem; }
-  .room-availability { grid-template-columns: 1fr; }
-  .btn { width: 100%; }
+  body { padding: 12px 8px; }
+  header { padding: 16px 12px; margin-bottom: 16px; }
+  header h1 { font-size: 1.3rem; }
+  .subtitle { font-size: 0.85rem; }
+  .header-logo img { width: 60px; height: 60px; }
+  .user-bar { flex-direction: column; gap: 8px; }
+  .btn { width: 100%; padding: 12px; }
+  .card { padding: 16px; border-radius: 12px; }
+  .card h2 { font-size: 1.05rem; }
+  .form-grid { grid-template-columns: 1fr; gap: 12px; }
+  input, select, textarea { font-size: 1rem; padding: 12px; }
+  .calendar-grid { gap: 3px; }
+  .calendar-day { font-size: 0.75rem; }
+  .calendar-header { font-size: 0.7rem; padding: 4px 2px; }
+  .month-label { font-size: 0.95rem; min-width: 100px; }
+  .room-availability { grid-template-columns: 1fr; gap: 8px; }
+  .room-card { padding: 12px; }
+  .room-card .room-name { font-size: 0.9rem; }
+  .booking-item { grid-template-columns: 1fr; gap: 8px; }
+  .booking-item .room-badge { max-width: none; }
+  .booking-actions { flex-direction: column; }
+  .booking-actions .btn { width: 100%; }
+  .time-picker { flex-wrap: wrap; }
+  .time-picker select { min-width: 60px; }
   .form-actions { flex-direction: column; }
+  footer { font-size: 0.8rem; padding: 12px; }
+  .list-header { flex-direction: column; align-items: stretch; }
+  .calendar-nav { justify-content: center; }
+}
+
+@media (max-width: 380px) {
+  body { padding: 8px 4px; }
+  header h1 { font-size: 1.15rem; }
+  .card { padding: 12px; }
+  .form-grid { gap: 8px; }
 }
