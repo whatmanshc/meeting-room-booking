@@ -14,7 +14,7 @@ refreshBtn?.addEventListener('click', loadMaintenance);
 adminDate?.addEventListener('change', () => renderMaintenanceList());
 
 function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function field(b, key) { return b[key] ?? ''; }
+function field(b, key) { return b[key] ?? b[key.toLowerCase()] ?? ''; }
 
 function jsonp(url, timeoutMs = 15000, idToken = '') {
   return new Promise((resolve, reject) => {
@@ -33,7 +33,7 @@ async function loadMaintenance() {
   if (maintList) maintList.innerHTML = '<p class="empty">กำลังโหลด...</p>';
   try {
     const data = await jsonp(API_URL, 15000, localStorage.getItem('googleCredential') || '');
-    if (!data?.success) throw new Error(data?.error || 'Apps Script ตอบกลับไม่สำเร็จ');
+    if (!data || !data.success) throw new Error((data && data.error) || 'Apps Script ตอบกลับไม่สำเร็จ');
     window._maintData = Array.isArray(data.data) ? data.data : [];
     renderMaintenanceList();
     const el = document.getElementById('connStatus');
@@ -47,25 +47,27 @@ async function loadMaintenance() {
 
 function renderMaintenanceList() {
   const data = window._maintData || [];
-  const dateFilter = adminDate?.value || '';
+  const dateFilter = adminDate ? adminDate.value : '';
   let list = data;
-  if (dateFilter) list = list.filter(b => String(field(b, 'วันที่แจ้ง')) === dateFilter);
+  if (dateFilter) list = list.filter(b => String(field(b, 'วันที่') || field(b, 'วันที่แจ้ง')) === dateFilter);
   if (!list.length) { maintList.innerHTML = '<p class="empty">ยังไม่มีรายการ</p>'; return; }
   const sorted = [...list].sort((a,b) => String(b['วันที่แจ้ง']||'').localeCompare(String(a['วันที่แจ้ง']||''));
   maintList.innerHTML = sorted.map(b => {
-    const urgency = field(b, 'ความเร่งด่วน') || 'ปกติ';
     const status = field(b, 'สถานะ') || 'รอดำเนินการ';
-    const urgencyColor = urgency === 'เร่งด่วน' ? '#dc2626' : urgency === 'ด่วน' ? '#f59e0b' : '#10b981';
     const statusColor = status === 'เสร็จ' ? '#10b981' : status === 'กำลังซ่อม' ? '#3b82f6' : '#f59e0b';
+    var name = field(b, 'ผู้แจ้ง') || field(b, 'ชื่อผู้แจ้ง');
+    var email = field(b, 'อีเมล');
+    var phone = field(b, 'เบอร์โทร');
+    var location = field(b, 'สถานที่');
+    var details = field(b, 'รายละเอียด') || field(b, 'รายละเอียดปัญหา');
+    var date = field(b, 'วันที่') || field(b, 'วันที่แจ้ง');
     return `<div class="booking-item">
-      <span class="room-badge" style="background:${urgencyColor};">${escapeHtml(urgency)}</span>
       <div class="details">
-        <strong>${escapeHtml(field(b, 'สถานที่'))}</strong>
-        <div class="meta">📅 ${escapeHtml(String(field(b, 'วันที่แจ้ง')))}</div>
-        <div class="meta">👤 ${escapeHtml(field(b, 'ชื่อผู้แจ้ง'))} &nbsp; ✉️ ${escapeHtml(field(b, 'อีเมล'))}</div>
-        <div class="meta">📞 ${escapeHtml(field(b, 'เบอร์โทร') || 'ไม่ระบุ')}</div>
-        <div class="meta">📝 ${escapeHtml(field(b, 'รายละเอียดปัญหา'))}</div>
-        ${field(b, 'อุปกรณ์ที่เกี่ยวข้อง') ? `<div class="meta">🔧 ${escapeHtml(field(b, 'อุปกรณ์ที่เกี่ยวข้อง'))}</div>` : ''}
+        <strong>${escapeHtml(location || '-')}</strong>
+        <div class="meta">📅 ${escapeHtml(String(date))}</div>
+        <div class="meta">👤 ${escapeHtml(name)} &nbsp; ✉️ ${escapeHtml(email)}</div>
+        <div class="meta">📞 ${escapeHtml(phone || 'ไม่ระบุ')}</div>
+        <div class="meta">📝 ${escapeHtml(details)}</div>
         <div class="meta">สถานะ: <span style="color:${statusColor};font-weight:600;">${escapeHtml(status)}</span></div>
         <div class="booking-actions">
           <button type="button" class="btn btn-danger btn-sm" data-action="delete" data-row="${Number(b.Row)}">🗑️ ลบ</button>
@@ -81,7 +83,7 @@ function renderMaintenanceList() {
 async function deleteMaintenance(row) {
   const b = (window._maintData || []).find(x => Number(x.Row) === row);
   if (!b) return alert('ไม่พบรายการนี้');
-  const label = `${field(b,'ชื่อผู้แจ้ง')} — ${field(b,'สถานที่')} (${field(b,'ความเร่งด่วน')})`;
+  const label = (field(b, 'ผู้แจ้ง') || field(b, 'ชื่อผู้แจ้ง')) + ' — ' + field(b, 'สถานที่');
   if (!window.confirm(`ต้องการลบรายการนี้หรือไม่?\n${label}`)) return;
   const body = JSON.stringify({ action:'delete', row });
   try {
