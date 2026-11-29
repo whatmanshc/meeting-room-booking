@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>งานซ่อมบำรุง</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-logo"><img src="logo_small.png" alt="โลโก้โรงเรียน" /></div>
+    <h1>🛠️ งานซ่อมบำรุง</h1>
+    <p class="subtitle">ระบบแจ้งซ่อมบำรุงออนไลน์ — โรงเรียนพระหฤทัยคอนแวนต์</p>
+    <div class="user-bar">
+      <span id="headerUserName"></span>
+      <a href="home.html" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">← กลับ</a>
+      <button id="headerSignOut" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="connStatus" class="status" role="status" aria-live="polite">กำลังเชื่อมต่อฐานข้อมูล...</p>
+
+    <section class="card">
+      <h2>➕ แจ้งซ่อมบำรุง</h2>
+      <form id="maintenanceForm">
+        <div class="form-grid">
+          <label>ชื่อผู้แจ้ง<input type="text" id="requesterName" required placeholder="ชื่อ-นามสกุล" /></label>
+          <label>อีเมล<input type="email" id="requesterEmail" required placeholder="email@example.com" /></label>
+          <label>เบอร์โทรศัพท์<input type="tel" id="phone" required placeholder="0xx-xxx-xxxx" /></label>
+          <label>สถานที่/ห้อง<input type="text" id="location" required placeholder="เช่น ห้อง 201, อาคาร A" /></label>
+          <label>ความเร่งด่วน
+            <select id="urgency" required>
+              <option value="ปกติ">ปกติ</option>
+              <option value="ด่วน">ด่วน</option>
+              <option value="เร่งด่วน">เร่งด่วน</option>
+            </select>
+          </label>
+          <label>สถานะ
+            <select id="status" required>
+              <option value="รอดำเนินการ">รอดำเนินการ</option>
+              <option value="กำลังซ่อม">กำลังซ่อม</option>
+              <option value="เสร็จ">เสร็จ</option>
+            </select>
+          </label>
+          <label>วันที่แจ้ง<input type="date" id="date" required /></label>
+        </div>
+        <label>รายละเอียดปัญหา<textarea id="issue" rows="3" required placeholder="อธิบายปัญหาที่พบ"></textarea></label>
+        <label>อุปกรณ์ที่เกี่ยวข้อง<textarea id="equipment" rows="2" placeholder="เช่น โปรเจคเตอร์, แอร์, โต๊ะ, ฯลฯ"></textarea></label>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">แจ้งซ่อมบำรุง</button>
+          <button type="button" id="cancelEdit" class="btn btn-secondary" hidden>ยกเลิกการแก้ไข</button>
+        </div>
+      </form>
+      <p id="formMsg" class="status" role="status" aria-live="assertive"></p>
+    </section>
+
+    <section class="card">
+      <div class="list-header">
+        <h2>📋 รายการซ่อมบำรุงของคุณ (<span id="maintUserName"></span>)</h2>
+        <button id="refreshBtn" class="btn btn-secondary">🔄 รีเฟรช</button>
+      </div>
+      <div id="maintList" class="bookings-list"><p class="empty">กำลังโหลด...</p></div>
+    </section>
+  </main>
+
+  <footer><p>ข้อมูลจัดเก็บใน Google Sheet ของคุณ</p></footer>
+
+  <script>
+    if (localStorage.getItem('isLoggedIn') !== 'true' || !localStorage.getItem('googleCredential')) {
+      window.location.href = 'login.html';
+    }
+  </script>
+  <script src="maintenance.js"></script>
+</body>
+</html>
