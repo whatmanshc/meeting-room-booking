@@ -77,7 +77,7 @@ function renderMaintenanceList() {
   var html = '';
   for (var i = 0; i < sorted.length; i++) {
     var b = sorted[i];
-    var status = field(b, 'สถานะ') || 'รับแจ้ง';
+    var status = field(b, 'สถานะ') || 'รับแจ้งข้อมูล';
     var statusColor = status === 'เสร็จ' ? '#10b981' : status === 'กำลังซ่อม' ? '#3b82f6' : '#f59e0b';
     html += '<div class="booking-item"><div class="details">';
     html += '<strong>' + escapeHtml(field(b, 'สถานที่')) + '</strong>';
@@ -110,7 +110,7 @@ function submitMaintenance() {
     'สถานที่': document.getElementById('location').value.trim(),
     'งาน': document.getElementById('workType').value,
     'ประเภท': document.getElementById('workSubType').value,
-    'สถานะ': 'รับแจ้ง',
+    'สถานะ': 'รับแจ้งข้อมูล',
     'วันที่แจ้ง': now.toLocaleDateString('th-TH') + ' ' + now.toLocaleTimeString('th-TH'),
     'รายละเอียด': document.getElementById('details').value.trim(),
     'หมายเหตุ': ''
@@ -122,7 +122,7 @@ function submitMaintenance() {
     document.getElementById('maintenanceForm').reset();
     document.getElementById('requesterName').value = localStorage.getItem('userName') || '';
     document.getElementById('requesterEmail').value = localStorage.getItem('userEmail') || '';
-    document.getElementById('status').value = 'รับแจ้ง';
+    document.getElementById('status').value = 'รับแจ้งข้อมูล';
     setTimeout(loadMaintenance, 2000);
   }).catch(function(err) {
     if (formMsg) { formMsg.textContent = '❌ ส่งไม่สำเร็จ: ' + err.message; formMsg.className = 'status error'; }
