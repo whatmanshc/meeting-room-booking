@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="line-out.js?v=2"></script>
   <title>จัดการห้องประชุม - Admin</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -70,7 +71,7 @@
   <footer><p>ข้อมูลจัดเก็บใน Google Sheet ของคุณ</p></footer>
 
   <script>
-    if (localStorage.getItem('isLoggedIn') !== 'true' || !localStorage.getItem('googleCredential')) {
+    if (!window.__lineLeaving && (localStorage.getItem('isLoggedIn') !== 'true' || !localStorage.getItem('googleCredential'))) {
       window.location.href = 'login.html';
     }
     if ((localStorage.getItem('userEmail') || '').toLowerCase() !== 'whatman@shc.ac.th') {
