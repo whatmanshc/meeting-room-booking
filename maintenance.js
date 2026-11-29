@@ -36,7 +36,9 @@ if (refreshBtn) { refreshBtn.addEventListener('click', loadMaintenance); }
 function escapeHtml(s) { return String(s != null ? s : '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function field(b, key) { var v = b[key]; return v != null ? v : ''; }
 
-function jsonp(url, timeoutMs = 15000, idToken = '') {
+function jsonp(url, timeoutMs, idToken) {
+  if (!timeoutMs) timeoutMs = 15000;
+  if (!idToken) idToken = '';
   return new Promise((resolve, reject) => {
     const callback = `__maintJsonp_${Date.now()}_${Math.random().toString(36).slice(2)}`;
     const script = document.createElement('script');
