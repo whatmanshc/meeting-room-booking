@@ -85,7 +85,6 @@ function renderBookingsList() {
   });
 }
 
-let editingRow = null;
 function startEdit(row) {
   const b = bookings.find(x => Number(x.Row) === row);
   if (!b) return alert('ไม่พบรายการนี้');
