@@ -7,10 +7,12 @@ const refreshBtn = document.getElementById('refreshBtn');
 const connStatus = document.getElementById('connStatus');
 const headerUserName = document.getElementById('headerUserName');
 if (headerUserName) headerUserName.textContent = localStorage.getItem('userName') || '';
-document.getElementById('headerSignOut')?.addEventListener('click', () => {
+var signOutBtn = document.getElementById('headerSignOut');
+if (signOutBtn) { signOutBtn.addEventListener('click', function() {
   ['userEmail', 'userName', 'userPicture', 'googleCredential', 'isLoggedIn'].forEach(k => localStorage.removeItem(k));
   window.location.href = 'login.html';
-});
+  });
+}
 
 // Work type -> sub-type mapping
 const workSubTypes = {
