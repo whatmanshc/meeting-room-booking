@@ -5,26 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>งานซ่อมบำรุง</title>
   <link rel="stylesheet" href="style.css" />
-  <style>
-    .urgency-badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: #fff;
-    }
-    .status-badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-    .maint-card {
-      border-left: 4px solid var(--primary);
-    }
-  </style>
 </head>
 <body>
   <header>
@@ -50,6 +30,22 @@
           <label>อีเมล<input type="email" id="requesterEmail" required placeholder="email@example.com" /></label>
           <label>เบอร์โทรศัพท์<input type="tel" id="phone" required placeholder="0xx-xxx-xxxx" /></label>
           <label>สถานที่/ห้อง<input type="text" id="location" required placeholder="เช่น ห้อง 201, อาคาร A" /></label>
+          <label>งาน (ประเภทงาน)
+            <select id="workType" required>
+              <option value="">-- เลือกงาน --</option>
+              <option value="VDO">VDO</option>
+              <option value="สติกเกอร์">สติกเกอร์</option>
+              <option value="ถ่ายภาพ">ถ่ายภาพ</option>
+              <option value="ซ่อมบำรุง">ซ่อมบำรุง</option>
+              <option value="จองห้อง">จองห้อง</option>
+              <option value="ขออนุมัติ TV">ขออนุมัติ TV</option>
+            </select>
+          </label>
+          <label>ประเภท (รายละเอียด)
+            <select id="workSubType" required>
+              <option value="">-- เลือกประเภท --</option>
+            </select>
+          </label>
           <label>ความเร่งด่วน
             <select id="urgency" required>
               <option value="ปกติ">ปกติ</option>
@@ -58,15 +54,10 @@
             </select>
           </label>
           <label>สถานะ
-            <select id="status" required>
-              <option value="รอดำเนินการ">รอดำเนินการ</option>
-              <option value="กำลังซ่อม">กำลังซ่อม</option>
-              <option value="เสร็จ">เสร็จ</option>
-            </select>
+            <input type="text" id="status" value="รับแจ้ง" readonly />
           </label>
         </div>
-        <label>รายละเอียดปัญหา<textarea id="issue" rows="3" required placeholder="อธิบายปัญหาที่พบ"></textarea></label>
-        <label>อุปกรณ์ที่เกี่ยวข้อง<textarea id="equipment" rows="2" placeholder="เช่น โปรเจคเตอร์, แอร์, โต๊ะ, ฯลฯ"></textarea></label>
+        <label>รายละเอียดเพิ่มเติม<textarea id="details" rows="3" required placeholder="อธิบายปัญหาที่พบ"></textarea></label>
         <div class="form-actions">
           <button type="submit" class="btn btn-primary">แจ้งซ่อมบำรุง</button>
           <button type="button" id="cancelEdit" class="btn btn-secondary" hidden>ยกเลิกการแก้ไข</button>
