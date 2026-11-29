@@ -12,22 +12,6 @@ document.getElementById('headerSignOut')?.addEventListener('click', () => {
   window.location.href = 'login.html';
 });
 
-// Work type -> sub-type mapping
-const workSubTypes = {
-  'งานระบบเครือข่าย': ['ติดตั้ง wifi', 'internet', 'Lan', 'อื่นๆ'],
-  'งานติดตั้งอุปกรณ์': ['คอมพิวเตอร์', 'ทีวี', 'อุปกรณ์ต่อพ่วง', 'เครื่องเสียง', 'printer', 'cctvกล้องวงจรปิด', 'อื่นๆ'],
-  'งานซ่อมบำรุง': ['คอมพิวเตอร์', 'ทีวี', 'อุปกรณ์ต่อพ่วง', 'เครื่องเสียง', 'software', 'cctvกล้องวงจรปิด', 'อื่นๆ']
-};
-
-const workTypeSelect = document.getElementById('workType');
-const workSubTypeSelect = document.getElementById('workSubType');
-if (workTypeSelect && workSubTypeSelect) {
-  workTypeSelect.addEventListener('change', () => {
-    const subs = workSubTypes[workTypeSelect.value] || [];
-    workSubTypeSelect.innerHTML = '<option value="">-- เลือกประเภท --</option>' + subs.map(s => `<option value="${s}">${s}</option>`).join('');
-  });
-}
-
 maintenanceForm?.addEventListener('submit', e => { e.preventDefault(); submitMaintenance(); });
 refreshBtn?.addEventListener('click', loadMaintenance);
 
