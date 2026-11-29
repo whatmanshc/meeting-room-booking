@@ -334,8 +334,10 @@ label {
 
 .calendar-day.today {
   font-weight: 700;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+  color: #fff;
   border: 2px solid var(--primary);
-  background: #fff;
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
 }
 
 .calendar-day.empty { visibility: hidden; background: transparent; border: none; }
