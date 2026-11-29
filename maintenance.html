@@ -30,6 +30,19 @@
           <label>อีเมล<input type="email" id="requesterEmail" required placeholder="email@example.com" /></label>
           <label>เบอร์โทรศัพท์<input type="tel" id="phone" required placeholder="0xx-xxx-xxxx" /></label>
           <label>สถานที่/ห้อง<input type="text" id="location" required placeholder="เช่น ห้อง 201, อาคาร A" /></label>
+          <label>งาน (ประเภทงาน)
+            <select id="workType" required>
+              <option value="">-- เลือกงาน --</option>
+              <option value="งานระบบเครือข่าย">งานระบบเครือข่าย</option>
+              <option value="งานติดตั้งอุปกรณ์">งานติดตั้งอุปกรณ์</option>
+              <option value="งานซ่อมบำรุง">งานซ่อมบำรุง</option>
+            </select>
+          </label>
+          <label>ประเภท (รายละเอียด)
+            <select id="workSubType" required>
+              <option value="">-- เลือกประเภท --</option>
+            </select>
+          </label>
 
 
           <label>สถานะ
