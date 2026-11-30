@@ -81,7 +81,7 @@
     const el = document.getElementById('headerUserName');
     if (el) el.textContent = name;
     document.getElementById('headerSignOut')?.addEventListener('click', () => {
-      ['userEmail', 'userName', 'userPicture', 'googleCredential', 'isLoggedIn'].forEach(k => localStorage.removeItem(k));
+      ['userEmail', 'userName', 'userPicture', 'googleCredential', 'googleAccessToken', 'googleAccessTokenExpiry', 'isLoggedIn'].forEach(k => localStorage.removeItem(k));
       window.location.href = 'login.html';
     });
   </script>

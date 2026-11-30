@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.location.replace('home.html');
     return;
   } else if (isLoggedIn === 'true') {
-    ['userEmail', 'userName', 'userPicture', 'googleCredential', 'isLoggedIn'].forEach(k => localStorage.removeItem(k));
+    ['userEmail', 'userName', 'userPicture', 'googleCredential', 'googleAccessToken', 'googleAccessTokenExpiry', 'isLoggedIn'].forEach(k => localStorage.removeItem(k));
   }
 
   const signOutBtn = document.getElementById('signOutBtn');

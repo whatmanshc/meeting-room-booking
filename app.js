@@ -33,7 +33,7 @@ if (bookerEmailInput && localStorage.getItem('userEmail')) bookerEmailInput.valu
 const bookerNameInput = document.getElementById('bookerName');
 if (bookerNameInput && localStorage.getItem('userName')) bookerNameInput.value = localStorage.getItem('userName');
 document.getElementById('headerSignOut')?.addEventListener('click', () => {
-  ['userEmail', 'userName', 'userPicture', 'googleCredential', 'isLoggedIn'].forEach(k => localStorage.removeItem(k));
+  ['userEmail', 'userName', 'userPicture', 'googleCredential', 'googleAccessToken', 'googleAccessTokenExpiry', 'isLoggedIn'].forEach(k => localStorage.removeItem(k));
   window.location.href = 'login.html';
 });
 
@@ -120,6 +120,9 @@ function refreshTimeChoices() {
     if (first != null) { endHour.value = String(Math.floor(first / 60)).padStart(2,'0'); endMinute.value = String(first % 60).padStart(2,'0'); }
   }
 }
+async function apiToken() {
+  return window.getApiToken ? window.getApiToken() : (localStorage.getItem('googleCredential') || '');
+}
 function jsonp(url, timeoutMs = 15000, idToken = '') {
   return new Promise((resolve, reject) => {
     const callback = `__bookingJsonp_${Date.now()}_${Math.random().toString(36).slice(2)}`;
@@ -136,7 +139,7 @@ async function loadBookings(options = {}) {
   const silent = options.silent === true;
   if (!silent) bookingsList.innerHTML = '<p class="empty">กำลังโหลด...</p>';
   try {
-    const data = await jsonp(API_URL, 15000, localStorage.getItem('googleCredential') || '');
+    const data = await jsonp(API_URL, 15000, await apiToken());
     if (!data?.success) throw new Error(data?.error || 'Apps Script ตอบกลับไม่สำเร็จ');
     bookings = Array.isArray(data.bookings) ? data.bookings : [];
     canEdit = data.canEdit === true && (localStorage.getItem('userEmail') || '').toLowerCase() === 'whatman@shc.ac.th';
@@ -242,7 +245,8 @@ function resetFormToAddMode() {
   refreshTimeChoices();
 }
 async function sendToServer(payload) {
-  const body = JSON.stringify(Object.assign({}, payload, { idToken: localStorage.getItem('googleCredential') || '' }));
+  const idToken = await apiToken();
+  const body = JSON.stringify(Object.assign({}, payload, { idToken }));
   await fetch(API_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body });
 }
 async function pollBookings(check) {
@@ -250,7 +254,7 @@ async function pollBookings(check) {
   for (const delay of delays) {
     await new Promise(r => setTimeout(r, delay));
     try {
-      const fresh = await jsonp(API_URL, 15000, localStorage.getItem('googleCredential') || '');
+      const fresh = await jsonp(API_URL, 15000, await apiToken());
       if (!fresh?.success) continue;
       canEdit = fresh.canEdit === true && (localStorage.getItem('userEmail') || '').toLowerCase() === 'whatman@shc.ac.th';
       bookings = Array.isArray(fresh.bookings) ? fresh.bookings : [];
