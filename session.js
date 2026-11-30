@@ -5,6 +5,7 @@
   var EXPIRY_KEY = 'googleAccessTokenExpiry';
   var refreshPromise = null;
   var gisPromise = null;
+  var RENEW_AHEAD_MS = 10 * 60 * 1000;
 
   function loadGis() {
     if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
@@ -68,7 +69,7 @@
   window.getApiToken = function () {
     var token = localStorage.getItem(TOKEN_KEY) || '';
     var expiry = Number(localStorage.getItem(EXPIRY_KEY) || 0);
-    if (token && expiry > Date.now() + 30000) return Promise.resolve(token);
+    if (token && expiry > Date.now() + RENEW_AHEAD_MS) return Promise.resolve(token);
     if (refreshPromise) return refreshPromise;
     refreshPromise = requestSilentToken().catch(function (err) {
       if (idTokenStillValid()) return localStorage.getItem(ID_KEY);
@@ -85,5 +86,7 @@
     return refreshPromise;
   };
 
-  setInterval(function () { window.getApiToken().catch(function () {}); }, 45 * 60 * 1000);
+  window.warmApiToken = function () { return window.getApiToken().catch(function () {}); };
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) window.warmApiToken(); });
+  setInterval(window.warmApiToken, 20 * 60 * 1000);
 })();

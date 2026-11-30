@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://script.google.com" />
+  <link rel="preconnect" href="https://accounts.google.com" />
   <script src="line-out.js?v=2"></script>
   <title>ระบบโรงเรียนพระหฤทัยคอนแวนต์</title>
   <link rel="stylesheet" href="style.css" />
@@ -73,7 +75,13 @@
 
   <footer><p>ระบบโรงเรียนพระหฤทัยคอนแวนต์</p></footer>
 
+  <script src="session.js?v=2"></script>
   <script>
+    if (window.warmApiToken) window.warmApiToken();
+    document.querySelectorAll('.choice-card').forEach(function (card) {
+      card.addEventListener('mouseenter', function () { if (window.warmApiToken) window.warmApiToken(); });
+      card.addEventListener('focus', function () { if (window.warmApiToken) window.warmApiToken(); });
+    });
     if (!window.__lineLeaving && (localStorage.getItem('isLoggedIn') !== 'true' || !localStorage.getItem('googleCredential'))) {
       window.location.href = 'login.html';
     }

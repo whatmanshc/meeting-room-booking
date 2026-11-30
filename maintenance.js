@@ -1,5 +1,9 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbwljsA6kirQ2M1rlJi3SNp28-3gluU9nZySs_PLQMm17KwnnM7r86nEE4AH1i1qUI_FLw/exec';
 
+function apiToken() {
+  return window.getApiToken ? Promise.resolve(window.getApiToken()) : Promise.resolve(localStorage.getItem('googleCredential') || '');
+}
+
 var maintenanceForm = document.getElementById('maintenanceForm');
 var formMsg = document.getElementById('formMsg');
 var maintList = document.getElementById('maintList');
@@ -55,9 +59,54 @@ function jsonp(url, timeoutMs, idToken) {
   });
 }
 
+var WRITE_VERIFY_RETRIES = 4;
+var VERIFY_FAIL_MSG = 'ยังยืนยันผลไม่ได้/ข้อมูลอาจเปลี่ยน กรุณารีเฟรช';
+
+function wait_(ms) { return new Promise(function(resolve) { setTimeout(resolve, ms); }); }
+
+function norm_(v) { return String(v == null ? '' : v).trim().toLowerCase(); }
+
+function identityOf_(b) {
+  return [
+    norm_(field(b, 'วันที่') || field(b, 'วันที่แจ้ง')),
+    norm_(field(b, 'อีเมล')),
+    norm_(field(b, 'ชื่อผู้แจ้ง') || field(b, 'ผู้แจ้ง')),
+    norm_(field(b, 'สถานที่') || field(b, 'สถานที่/ห้อง')),
+    norm_(field(b, 'งาน')),
+    norm_(field(b, 'ประเภท')),
+    norm_(field(b, 'รายละเอียด') || field(b, 'รายละเอียดปัญหา') || field(b, 'หมายเหตุ')),
+    norm_(field(b, 'เบอร์โทร') || field(b, 'เบอร์โทรศัพท์'))
+  ].join('\u0001');
+}
+
+function countIdentity_(rows, identity) {
+  return rows.filter(function(r) { return identityOf_(r) === identity; }).length;
+}
+
+function fetchMaintRows_() {
+  return apiToken().then(function(token) { return jsonp(API_URL, 15000, token); }).then(function(data) {
+    if (!data || !data.success) throw new Error((data && data.error) || 'Apps Script ตอบกลับไม่สำเร็จ');
+    return Array.isArray(data.data) ? data.data : [];
+  });
+}
+
+function confirmWrite_(check) {
+  function attempt(n) {
+    return fetchMaintRows_().then(function(rows) {
+      if (check(rows)) return rows;
+      if (n >= WRITE_VERIFY_RETRIES) throw new Error(VERIFY_FAIL_MSG);
+      return wait_(400 * n).then(function() { return attempt(n + 1); });
+    }, function(err) {
+      if (n >= WRITE_VERIFY_RETRIES) throw new Error(VERIFY_FAIL_MSG);
+      return wait_(400 * n).then(function() { return attempt(n + 1); });
+    });
+  }
+  return attempt(1);
+}
+
 function loadMaintenance() {
   if (maintList) maintList.innerHTML = '<p class="empty">กำลังโหลด...</p>';
-  jsonp(API_URL, 15000, localStorage.getItem('googleCredential') || '').then(function(data) {
+  apiToken().then(function(token) { return jsonp(API_URL, 15000, token); }).then(function(data) {
     if (!data || !data.success) throw new Error((data && data.error) || 'Apps Script ตอบกลับไม่สำเร็จ');
     window._maintData = Array.isArray(data.data) ? data.data : [];
     renderMaintenanceList();
@@ -88,15 +137,15 @@ function renderMaintenanceList() {
     html += '<div class="meta">📝 ' + escapeHtml(field(b, 'รายละเอียด')) + '</div>';
     html += '<div class="meta">สถานะ: <span style="color:' + statusColor + ';font-weight:600;">' + escapeHtml(status) + '</span></div>';
     if (field(b, 'หมายเหตุ')) html += '<div class="meta">📌 หมายเหตุ: ' + escapeHtml(field(b, 'หมายเหตุ')) + '</div>';
-    html += '<div class="booking-actions"><button type="button" class="btn btn-danger btn-sm" data-action="delete" data-row="' + Number(b.Row) + '">🗑️ ลบ</button></div>';
+    html += '<div class="booking-actions"><button type="button" class="btn btn-danger btn-sm" data-action="delete" data-row="' + Number(b.Row) + '" data-version="' + escapeHtml(field(b, 'Version')) + '">🗑️ ลบ</button></div>';
     html += '</div></div>';
   }
   maintList.innerHTML = html;
   var btns = maintList.querySelectorAll('button[data-action="delete"]');
   for (var j = 0; j < btns.length; j++) {
-    (function(row) {
-      btns[j].addEventListener('click', function() { deleteMaintenance(row); });
-    })(Number(btns[j].dataset.row));
+    (function(row, version) {
+      btns[j].addEventListener('click', function() { deleteMaintenance(row, version); });
+    })(Number(btns[j].dataset.row), btns[j].dataset.version || '');
   }
 }
 
@@ -115,34 +164,56 @@ function submitMaintenance() {
     'รายละเอียด': document.getElementById('details').value.trim(),
     'หมายเหตุ': ''
   };
+  var userEmail = (localStorage.getItem('userEmail') || '').toLowerCase();
+  var beforeRows = window._maintData || [];
+  var submitted = Object.assign({}, payload, { 'อีเมล': userEmail });
+  var expectedIdentity = identityOf_(submitted);
+  var beforeCount = countIdentity_(beforeRows, expectedIdentity);
   if (formMsg) { formMsg.textContent = 'กำลังส่งข้อมูล...'; formMsg.className = 'status'; }
-  var body = JSON.stringify(payload);
-  fetch(API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body }).then(function() {
+  apiToken().then(function(token) {
+    payload.idToken = token;
+    return fetch(API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+  }).then(function() {
+    return confirmWrite_(function(rows) {
+      return countIdentity_(rows, expectedIdentity) === beforeCount + 1;
+    });
+  }).then(function(rows) {
+    window._maintData = rows;
+    renderMaintenanceList();
     if (formMsg) { formMsg.textContent = '✅ แจ้งซ่อมสำเร็จ'; formMsg.className = 'status success'; }
     document.getElementById('maintenanceForm').reset();
     document.getElementById('requesterName').value = localStorage.getItem('userName') || '';
     document.getElementById('requesterEmail').value = localStorage.getItem('userEmail') || '';
     document.getElementById('status').value = 'รับแจ้งข้อมูล';
-    setTimeout(loadMaintenance, 2000);
   }).catch(function(err) {
-    if (formMsg) { formMsg.textContent = '❌ ส่งไม่สำเร็จ: ' + err.message; formMsg.className = 'status error'; }
+    if (formMsg) { formMsg.textContent = '❌ ' + (err.message || VERIFY_FAIL_MSG); formMsg.className = 'status error'; }
   });
 }
 
-function deleteMaintenance(row) {
+function deleteMaintenance(row, expectedVersion) {
   var b = null;
   var data = window._maintData || [];
   for (var i = 0; i < data.length; i++) {
     if (Number(data[i].Row) === row) { b = data[i]; break; }
   }
-  if (!b) return alert('ไม่พบรายการนี้');
+  if (!b) return alert('ข้อมูลเปลี่ยนแล้ว กรุณารีเฟรชแล้วลองใหม่');
   var label = field(b, 'ชื่อผู้แจ้ง') + ' — ' + field(b, 'สถานที่');
   if (!window.confirm('ต้องการลบรายการนี้หรือไม่?\n' + label)) return;
-  var body = JSON.stringify({ action: 'delete', row: row });
-  fetch(API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body }).then(function() {
-    setTimeout(loadMaintenance, 2000);
+  var goneVersion = field(b, 'Version') || expectedVersion;
+  var goneIdentity = identityOf_(b);
+  var beforeCount = countIdentity_(window._maintData || [], goneIdentity);
+  apiToken().then(function(token) {
+    return fetch(API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'delete', row: row, expectedVersion: expectedVersion || '', idToken: token }) });
+  }).then(function() {
+    return confirmWrite_(function(rows) {
+      if (rows.some(function(r) { return field(r, 'Version') === goneVersion; })) return false;
+      return countIdentity_(rows, goneIdentity) === beforeCount - 1;
+    });
+  }).then(function(rows) {
+    window._maintData = rows;
+    renderMaintenanceList();
   }).catch(function(err) {
-    alert('ลบไม่สำเร็จ: ' + err.message);
+    alert(err.message || VERIFY_FAIL_MSG);
   });
 }
 

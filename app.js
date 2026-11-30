@@ -34,6 +34,7 @@ const bookerNameInput = document.getElementById('bookerName');
 if (bookerNameInput && localStorage.getItem('userName')) bookerNameInput.value = localStorage.getItem('userName');
 document.getElementById('headerSignOut')?.addEventListener('click', () => {
   ['userEmail', 'userName', 'userPicture', 'googleCredential', 'googleAccessToken', 'googleAccessTokenExpiry', 'isLoggedIn'].forEach(k => localStorage.removeItem(k));
+  clearBookingCache(true);
   window.location.href = 'login.html';
 });
 
@@ -123,6 +124,37 @@ function refreshTimeChoices() {
 async function apiToken() {
   return window.getApiToken ? window.getApiToken() : (localStorage.getItem('googleCredential') || '');
 }
+const BOOKING_CACHE_TTL = 45000;
+function bookingCacheKey() {
+  return 'bookingCache_' + (localStorage.getItem('userEmail') || '').toLowerCase();
+}
+function readBookingCache() {
+  try {
+    const raw = sessionStorage.getItem(bookingCacheKey());
+    if (!raw) return null;
+    const cached = JSON.parse(raw);
+    if (!cached || !Array.isArray(cached.bookings) || cached.expiresAt < Date.now()) {
+      sessionStorage.removeItem(bookingCacheKey());
+      return null;
+    }
+    return cached;
+  } catch (err) { return null; }
+}
+function writeBookingCache(list, editable) {
+  try {
+    sessionStorage.setItem(bookingCacheKey(), JSON.stringify({
+      expiresAt: Date.now() + BOOKING_CACHE_TTL,
+      bookings: list,
+      canEdit: editable === true
+    }));
+  } catch (err) { /* storage full or blocked: cache is optional */ }
+}
+function clearBookingCache(broadcast) {
+  try {
+    Object.keys(sessionStorage).filter(k => k.indexOf('bookingCache_') === 0).forEach(k => sessionStorage.removeItem(k));
+    if (broadcast === true) localStorage.setItem('bookingCacheVersion', String(Date.now()));
+  } catch (err) { /* ignore */ }
+}
 function jsonp(url, timeoutMs = 15000, idToken = '') {
   return new Promise((resolve, reject) => {
     const callback = `__bookingJsonp_${Date.now()}_${Math.random().toString(36).slice(2)}`;
@@ -137,12 +169,22 @@ function jsonp(url, timeoutMs = 15000, idToken = '') {
 }
 async function loadBookings(options = {}) {
   const silent = options.silent === true;
-  if (!silent) bookingsList.innerHTML = '<p class="empty">กำลังโหลด...</p>';
+  const cached = silent ? null : readBookingCache();
+  if (cached) {
+    bookings = cached.bookings;
+    canEdit = cached.canEdit === true && (localStorage.getItem('userEmail') || '').toLowerCase() === 'whatman@shc.ac.th';
+    renderCalendar(); renderRoomAvailability(dateInput.value || selectedDate); renderBookingsList(); refreshTimeChoices();
+    setConnection('เชื่อมต่อแล้ว • กำลังอัปเดต...');
+  } else if (!silent) {
+    bookingsList.innerHTML = '<p class="empty">กำลังโหลด...</p>';
+    setConnection('กำลังเชื่อมต่อฐานข้อมูล...');
+  }
   try {
     const data = await jsonp(API_URL, 15000, await apiToken());
     if (!data?.success) throw new Error(data?.error || 'Apps Script ตอบกลับไม่สำเร็จ');
     bookings = Array.isArray(data.bookings) ? data.bookings : [];
     canEdit = data.canEdit === true && (localStorage.getItem('userEmail') || '').toLowerCase() === 'whatman@shc.ac.th';
+    writeBookingCache(bookings, canEdit);
     const bu = document.getElementById('bookingsUserName');
     if (bu) bu.textContent = localStorage.getItem('userName') || '';
     renderCalendar(); renderRoomAvailability(dateInput.value || selectedDate); renderBookingsList();
@@ -150,7 +192,9 @@ async function loadBookings(options = {}) {
     setConnection('เชื่อมต่อข้อมูลแล้ว');
     return bookings;
   } catch (err) {
-    if (!silent) {
+    if (!silent && cached) {
+      setConnection('แสดงข้อมูลล่าสุด • เชื่อมต่อไม่ได้', true);
+    } else if (!silent) {
       bookingsList.innerHTML = `<p class="empty">โหลดข้อมูลไม่สำเร็จ: ${escapeHtml(err.message)}</p>`;
       setConnection(`เชื่อมต่อไม่ได้: ${err.message}`, true);
     }
@@ -250,7 +294,8 @@ async function sendToServer(payload) {
   await fetch(API_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body });
 }
 async function pollBookings(check) {
-  const delays = [700, 1200, 1800, 2500, 3500, 5000, 7000];
+  clearBookingCache(true);
+  const delays = [400, 900, 1800];
   for (const delay of delays) {
     await new Promise(r => setTimeout(r, delay));
     try {
@@ -258,6 +303,7 @@ async function pollBookings(check) {
       if (!fresh?.success) continue;
       canEdit = fresh.canEdit === true && (localStorage.getItem('userEmail') || '').toLowerCase() === 'whatman@shc.ac.th';
       bookings = Array.isArray(fresh.bookings) ? fresh.bookings : [];
+      writeBookingCache(bookings, canEdit);
       renderCalendar(); renderRoomAvailability(dateInput.value || selectedDate); renderBookingsList(); refreshTimeChoices();
       if (check()) return true;
     } catch (err) { /* keep trying */ }
@@ -371,7 +417,13 @@ function autoRefresh() {
   loadBookings({ silent: true }).then(() => refreshTimeChoices()).catch(() => {});
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) autoRefresh(); });
-setInterval(autoRefresh, 60000);
+window.addEventListener('storage', e => {
+  if (e.key === 'bookingCacheVersion') {
+    clearBookingCache(false);
+    loadBookings({ silent: true }).catch(() => {});
+  }
+});
+setInterval(autoRefresh, 5 * 60 * 1000);
 
 dateInput.value = selectedDate;
 populateTimeSelects();
