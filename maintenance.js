@@ -127,7 +127,7 @@ function renderMaintenanceList() {
   for (var i = 0; i < sorted.length; i++) {
     var b = sorted[i];
     var status = field(b, 'สถานะ') || 'รับแจ้งข้อมูล';
-    var statusColor = status === 'เสร็จ' ? '#10b981' : status === 'กำลังซ่อม' ? '#3b82f6' : '#f59e0b';
+    var statusColor = status === 'เรียบร้อย' ? '#16a34a' : status === 'เสร็จ' ? '#10b981' : status === 'กำลังซ่อม' ? '#3b82f6' : '#f59e0b';
     html += '<div class="booking-item"><div class="details">';
     html += '<strong>' + escapeHtml(field(b, 'สถานที่')) + '</strong>';
     html += '<div class="meta">📅 ' + escapeHtml(String(field(b, 'วันที่') || field(b, 'วันที่แจ้ง'))) + '</div>';
