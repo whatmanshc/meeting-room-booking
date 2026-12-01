@@ -12,6 +12,11 @@ function handleCredentialResponse(response) {
     document.getElementById('loginMsg').className = 'status error';
     return;
   }
+  if (/\d/.test(name || '')) {
+    document.getElementById('loginMsg').textContent = '❌ ไม่อนุญาตให้เข้าใช้งานบัญชีที่ชื่อมีตัวเลข';
+    document.getElementById('loginMsg').className = 'status error';
+    return;
+  }
 
   localStorage.setItem('userEmail', email);
   localStorage.setItem('userName', name);
