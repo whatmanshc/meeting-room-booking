@@ -6,7 +6,8 @@ function apiToken() {
 
 var maintList = document.getElementById('maintList');
 var refreshBtn = document.getElementById('refreshBtn');
-var adminDate = document.getElementById('adminDate');
+var filterBtns = document.querySelectorAll('.filter-btn');
+var activeFilter = 'all';
 var headerUserName = document.getElementById('headerUserName');
 if (headerUserName) headerUserName.textContent = localStorage.getItem('userName') || '';
 var signOutBtn = document.getElementById('headerSignOut');
@@ -22,7 +23,19 @@ if (signOutBtn) {
 }
 
 if (refreshBtn) refreshBtn.addEventListener('click', loadMaintenance);
-if (adminDate) adminDate.addEventListener('change', function() { renderMaintenanceList(); });
+for (var fi = 0; fi < filterBtns.length; fi++) {
+  (function(btn) {
+    btn.addEventListener('click', function() {
+      activeFilter = btn.dataset.filter || 'all';
+      for (var j = 0; j < filterBtns.length; j++) {
+        var on = filterBtns[j] === btn;
+        filterBtns[j].classList.toggle('active', on);
+        filterBtns[j].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      renderMaintenanceList();
+    });
+  })(filterBtns[fi]);
+}
 
 function escapeHtml(s) {
   var str = s != null ? String(s) : '';
@@ -120,10 +133,17 @@ function loadMaintenance() {
 
 function renderMaintenanceList() {
   var data = window._maintData || [];
-  var dateFilter = adminDate ? adminDate.value : '';
   var list = data;
-  if (dateFilter) list = list.filter(function(b) { return String(field(b, 'วันที่') || field(b, 'วันที่แจ้ง')) === dateFilter; });
-  if (!list.length) { maintList.innerHTML = '<p class="empty">ยังไม่มีรายการ</p>'; return; }
+  if (activeFilter === 'done') {
+    list = list.filter(function(b) { return norm_(field(b, 'สถานะ') || 'รับแจ้งข้อมูล') === 'เรียบร้อย'; });
+  } else if (activeFilter === 'pending') {
+    list = list.filter(function(b) { return norm_(field(b, 'สถานะ') || 'รับแจ้งข้อมูล') !== 'เรียบร้อย'; });
+  }
+  if (!list.length) {
+    var emptyText = activeFilter === 'done' ? 'ยังไม่มีงานที่สำเร็จ' : activeFilter === 'pending' ? 'ยังไม่มีงานที่ไม่สำเร็จ' : 'ยังไม่มีรายการ';
+    maintList.innerHTML = '<p class="empty">' + emptyText + '</p>';
+    return;
+  }
   var sorted = list.slice().sort(function(a, b) { return String(b['วันที่แจ้ง'] || b['วันที่'] || '').localeCompare(String(a['วันที่แจ้ง'] || a['วันที่'] || '')); });
   var html = '';
   for (var i = 0; i < sorted.length; i++) {
