@@ -135,7 +135,7 @@ function renderMaintenanceList() {
     html += '<div class="meta">📞 ' + escapeHtml(field(b, 'เบอร์โทร') || 'ไม่ระบุ') + '</div>';
     html += '<div class="meta">🔧 งาน: ' + escapeHtml(field(b, 'งาน')) + ' — ' + escapeHtml(field(b, 'ประเภท')) + '</div>';
     html += '<div class="meta">📝 ' + escapeHtml(field(b, 'รายละเอียด')) + '</div>';
-    html += '<div class="meta">สถานะ: <span style="color:' + statusColor + ';font-weight:600;">' + escapeHtml(status) + '</span></div>';
+    if (norm_(status) !== 'รับแจ้งข้อมูล') html += '<div class="meta">สถานะ: <span style="color:' + statusColor + ';font-weight:600;">' + escapeHtml(status) + '</span></div>';
     if (field(b, 'หมายเหตุ')) html += '<div class="meta">📌 หมายเหตุ: ' + escapeHtml(field(b, 'หมายเหตุ')) + '</div>';
     html += '<div class="booking-actions"><button type="button" class="btn btn-danger btn-sm" data-action="delete" data-row="' + Number(b.Row) + '" data-version="' + escapeHtml(field(b, 'Version')) + '">🗑️ ลบ</button></div>';
     html += '</div></div>';
