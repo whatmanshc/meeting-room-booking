@@ -72,7 +72,7 @@
 
   <script>
     if (!window.__lineLeaving && (localStorage.getItem('isLoggedIn') !== 'true' || !localStorage.getItem('googleCredential'))) {
-      window.location.href = 'login.html';
+      window.location.href = 'facilities-login.html';
     }
     if ((localStorage.getItem('userEmail') || '').toLowerCase() !== 'whatman@shc.ac.th') {
       const al = document.getElementById('adminLink');
