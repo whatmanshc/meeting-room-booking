@@ -26,7 +26,24 @@ function handleCredentialResponse(response) {
 
   showUserInfo(name, email);
 
-  window.location.replace('home.html');
+  window.location.replace(returnTarget());
+}
+
+// After login, return to the page originally requested (e.g. index.html / maintenance.html) instead of home.html
+function returnTarget() {
+  try {
+    var ref = document.referrer || '';
+    if (ref) {
+      var u = new URL(ref, location.href);
+      if (u.origin === location.origin) {
+        var page = (u.pathname.split('/').pop() || '').toLowerCase();
+        if (page === 'index.html' || page === 'maintenance.html') {
+          return u.pathname + u.search + u.hash;
+        }
+      }
+    }
+  } catch (e) {}
+  return 'home.html';
 }
 
 function showUserInfo(name, email) {
@@ -50,7 +67,7 @@ function signOut() {
 document.addEventListener('DOMContentLoaded', () => {
   const isLoggedIn = localStorage.getItem('isLoggedIn');
   if (isLoggedIn === 'true' && localStorage.getItem('googleCredential')) {
-    window.location.replace('home.html');
+    window.location.replace(returnTarget());
     return;
   } else if (isLoggedIn === 'true') {
     ['userEmail', 'userName', 'userPicture', 'googleCredential', 'googleAccessToken', 'googleAccessTokenExpiry', 'isLoggedIn'].forEach(k => localStorage.removeItem(k));
