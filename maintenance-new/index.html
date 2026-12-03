@@ -1,0 +1,106 @@
+﻿<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://accounts.google.com" />
+  <link rel="preconnect" href="https://apis.google.com" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <title>งานซ่อมบำรุง</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-logo"><img src="logo_small.png" alt="โลโก้โรงเรียน" /></div>
+    <h1>🛠️ งานซ่อมบำรุง</h1>
+    <p class="subtitle">ระบบแจ้งซ่อมบำรุงออนไลน์ — โรงเรียนพระหฤทัยคอนแวนต์</p>
+    <div class="user-bar">
+      <span id="headerUserName"></span>
+      <a href="https://whatmanshc.github.io/meeting-room-booking/" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">← กลับ</a>
+      <a id="adminLink" href="admin-maintenance.html" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;display:none;">🛠️ จัดการ</a>
+      <button id="headerSignOut" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="connStatus" class="status" role="status" aria-live="polite">กำลังเชื่อมต่อฐานข้อมูล...</p>
+
+    <section class="card">
+      <h2>➕ แจ้งซ่อมบำรุง</h2>
+      <form id="maintenanceForm">
+        <div class="form-grid">
+          <label>ชื่อผู้แจ้ง<input type="text" id="requesterName" required placeholder="ชื่อ-นามสกุล" /></label>
+          <label>อีเมล<input type="email" id="requesterEmail" required placeholder="email@shc.ac.th" /></label>
+          <label>เบอร์โทรศัพท์<input type="tel" id="phone" required placeholder="0xx-xxx-xxxx" /></label>
+          <label>สถานที่/ห้อง<input type="text" id="location" required placeholder="เช่น ห้อง 201, อาคาร A" /></label>
+          <label>งาน (ประเภทงาน)
+            <select id="workType" required onchange="updateSubType()">
+              <option value="">-- เลือกงาน --</option>
+              <option value="งานระบบเครือข่าย">งานระบบเครือข่าย</option>
+              <option value="งานติดตั้งอุปกรณ์">งานติดตั้งอุปกรณ์</option>
+              <option value="งานซ่อมบำรุง">งานซ่อมบำรุง</option>
+            </select>
+          </label>
+          <label>ประเภท (รายละเอียด)
+            <select id="workSubType" required>
+              <option value="">-- เลือกประเภท --</option>
+            </select>
+          </label>
+          <input type="hidden" id="status" value="รับแจ้งข้อมูล" />
+        </div>
+        <label>รายละเอียดเพิ่มเติม<textarea id="details" rows="3" required placeholder="อธิบายปัญหาที่พบ"></textarea></label>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">แจ้งซ่อมบำรุง</button>
+          <button type="button" id="cancelEdit" class="btn btn-secondary" hidden>ยกเลิกการแก้ไข</button>
+        </div>
+      </form>
+      <p id="formMsg" class="status" role="status" aria-live="assertive"></p>
+    </section>
+
+    <section class="card">
+      <div class="list-header">
+        <h2>📋 รายการซ่อมบำรุงของคุณ (<span id="maintUserName"></span> — <span id="maintUserEmail"></span>)</h2>
+        <button id="refreshBtn" class="btn btn-secondary">🔄 รีเฟรช</button>
+      </div>
+      <div id="maintList" class="bookings-list"><p class="empty">กำลังโหลด...</p></div>
+    </section>
+  </main>
+
+  <footer><p>ข้อมูลจัดเก็บใน Supabase (หลัก) และ Google Sheet (สำรอง)</p></footer>
+
+  <script>
+    if (!window.__lineLeaving && (localStorage.getItem('isLoggedIn') !== 'true' || !localStorage.getItem('googleCredential'))) {
+      window.location.href = 'login.html';
+    }
+    if ((localStorage.getItem('userEmail') || '').toLowerCase() !== 'whatman@shc.ac.th') {
+      const al = document.getElementById('adminLink');
+      if (al) al.style.display = 'none';
+    } else {
+      const al = document.getElementById('adminLink');
+      if (al) al.style.display = 'inline-block';
+    }
+  </script>
+  <script>
+    // Inline dropdown handler to ensure it works regardless of cache
+    var workSubTypes = {
+      'งานระบบเครือข่าย': ['wifi', 'internet', 'Lan', 'อื่นๆ'],
+      'งานติดตั้งอุปกรณ์': ['คอมพิวเตอร์', 'ทีวี', 'อุปกรณ์ต่อพ่วง', 'เครื่องเสียง', 'printer', 'cctvกล้องวงจรปิด', 'อื่นๆ'],
+      'งานซ่อมบำรุง': ['คอมพิวเตอร์', 'ทีวี', 'อุปกรณ์ต่อพ่วง', 'เครื่องเสียง', 'software', 'cctvกล้องวงจรปิด', 'อื่นๆ']
+    };
+    function updateSubType() {
+      var wt = document.getElementById('workType');
+      var wst = document.getElementById('workSubType');
+      if (wt && wst) {
+        var subs = workSubTypes[wt.value] || [];
+        wst.innerHTML = '<option value="">-- เลือกประเภท --</option>' + subs.map(function(s){ return '<option value="' + s + '">' + s + '</option>'; }).join('');
+      }
+    }
+    (function() {
+      var wt = document.getElementById('workType');
+      if (wt) { wt.addEventListener('change', updateSubType); updateSubType(); }
+    })();
+  </script>
+  <script src="session.js?v=3"></script>
+  <script src="maintenance.js?v=9"></script>
+</body>
+</html>
