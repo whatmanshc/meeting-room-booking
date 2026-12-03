@@ -153,10 +153,26 @@
       </div>
       <h2 style="margin-top:18px">ประวัติการเปลี่ยนสถานะ</h2>
       <div id="audit" class="status">เลือกประวัติจากรายการงาน</div>
+
+      <section class="card admin-console" id="adminConsole" style="margin-top:18px">
+        <h2>🔐 Admin console — สิทธิ์ผู้ดูแล</h2>
+        <p class="hint">รายชื่อนี้ = ใคร<strong>เข้าหน้าจัดการได้</strong> + ใครได้สิทธิ์ <strong>admin console</strong> (ให้สิทธิ์/ถอดสิทธิ์คนอื่น) — เฉพาะ admin เท่านั้นที่แก้ได้ · อีเมลต้องเป็น @shc.ac.th และห้ามมีตัวเลขในชื่อบัญชี · ถอด admin คนสุดท้ายไม่ได้</p>
+        <form id="adminAddForm" class="form-grid" style="margin-bottom:12px">
+          <label>อีเมล @shc.ac.th<input type="email" id="adminEmailInput" required placeholder="name@shc.ac.th" autocomplete="off" /></label>
+          <button type="submit" class="btn btn-primary">ให้สิทธิ์ admin</button>
+        </form>
+        <p id="adminConsoleMsg" class="status"></p>
+        <div style="overflow:auto">
+          <table id="adminTable">
+            <thead><tr><th>อีเมล admin</th><th class="nowrap">ให้สิทธิ์เมื่อ</th><th class="nowrap">จัดการ</th></tr></thead>
+            <tbody id="adminRows"><tr><td colspan="3">กำลังโหลด...</td></tr></tbody>
+          </table>
+        </div>
+      </section>
     </section>
   </main>
 
   <footer><p>ข้อมูลจัดเก็บในฐานข้อมูลโรงเรียน — อนุญาตเฉพาะบัญชี @shc.ac.th</p></footer>
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
