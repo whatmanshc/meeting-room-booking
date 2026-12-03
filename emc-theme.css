@@ -133,6 +133,29 @@ label { color: var(--text-soft) !important; }
 }
 .time-slot.in-range { background: rgba(47, 107, 255, .18) !important; }
 
+.filter-btn {
+  background: rgba(255, 255, 255, .06) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+}
+.filter-btn:hover { background: rgba(255, 255, 255, .1) !important; }
+.filter-btn.active[data-filter="all"] {
+  background: linear-gradient(135deg, #2f6bff, #21d4ee) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+}
+.filter-btn.active[data-filter="pending"] {
+  background: linear-gradient(135deg, #f59e0b, #ffd166) !important;
+  color: #201306 !important;
+  border-color: transparent !important;
+}
+.filter-btn.active[data-filter="done"] {
+  background: linear-gradient(135deg, #16a34a, #7ef0c8) !important;
+  color: #062e21 !important;
+  border-color: transparent !important;
+}
+
 table th { background: rgba(255, 255, 255, .04) !important; color: var(--muted) !important; }
 table td { border-color: var(--border) !important; }
 table tr:hover td { background: rgba(255, 255, 255, .025) !important; }
