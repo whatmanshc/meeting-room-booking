@@ -3,84 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="preconnect" href="https://script.google.com" />
-  <link rel="preconnect" href="https://accounts.google.com" />
-  <script src="line-out.js?v=2"></script>
-  <title>จัดการห้องประชุม - Admin</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta http-equiv="refresh" content="0; url=meeting/" />
+  <title>ย้ายไปหน้าจัดการใหม่</title>
 </head>
 <body>
-  <header>
-    <div class="header-logo"><img src="logo_small.png" alt="โลโก้โรงเรียน" /></div>
-    <h1>🛠️ จัดการห้องประชุม</h1>
-    <p class="subtitle">หน้าผู้ดูแลระบบ — โรงเรียนพระหฤทัยคอนแวนต์</p>
-    <div class="user-bar">
-      <span id="headerUserName"></span>
-      <a href="index.html" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">← กลับหน้าจอง</a>
-      <button id="headerSignOut" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">ออกจากระบบ</button>
-    </div>
-  </header>
-
-  <main>
-    <p id="connStatus" class="status" role="status" aria-live="polite">กำลังเชื่อมต่อฐานข้อมูล...</p>
-
-    <section class="card">
-      <div class="list-header">
-        <h2>📅 เลือกวันที่</h2>
-      </div>
-      <input type="date" id="adminDate" style="max-width:260px;" />
-    </section>
-
-    <section class="card">
-      <div class="list-header">
-        <h2>📋 รายการจองทั้งหมด</h2>
-        <button id="refreshBtn" class="btn btn-secondary">🔄 รีเฟรช</button>
-      </div>
-      <div id="bookingsList" class="bookings-list"><p class="empty">กำลังโหลด...</p></div>
-    </section>
-
-    <section id="editSection" class="card" style="display:none;">
-      <h2>✏️ แก้ไขการจอง</h2>
-      <form id="editForm">
-        <div class="form-grid">
-          <label>ห้อง<select id="editRoom" required>
-            <option value="หอประชุม 1">หอประชุม 1</option>
-            <option value="หอประชุม 2">หอประชุม 2</option>
-            <option value="หอประชุม 3">หอประชุม 3</option>
-            <option value="หอประชุม SacredHeartAuditorium">หอประชุม SacredHeartAuditorium</option>
-            <option value="หอประชุมอื่นๆ">หอประชุมอื่นๆ</option>
-          </select></label>
-          <label>วันที่<input type="date" id="editDate" required /></label>
-          <label>เวลาเริ่ม<input type="time" id="editStart" required /></label>
-          <label>เวลาสิ้นสุด<input type="time" id="editEnd" required /></label>
-          <label>ชื่อผู้จอง<input type="text" id="editBookerName" required /></label>
-          <label>จำนวนผู้เข้าร่วม<input type="number" id="editAttendees" min="1" /></label>
-          <label>กลุ่มเป้าหมาย<input type="text" id="editTargetGroup" /></label>
-          <label>อุปกรณ์ที่ต้องการ<input type="text" id="editEquipment" /></label>
-          <label>เบอร์โทร<input type="tel" id="editPhone" /></label>
-          <label>อีเมล<input type="email" id="editEmail" /></label>
-        </div>
-        <label>วัตถุประสงค์<textarea id="editPurpose" rows="2"></textarea></label>
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">💾 บันทึกการแก้ไข</button>
-          <button type="button" id="cancelEditBtn" class="btn btn-secondary">ยกเลิก</button>
-        </div>
-      </form>
-      <p id="editMsg" class="status" role="status" aria-live="assertive"></p>
-    </section>
-  </main>
-
-  <footer><p>ข้อมูลจัดเก็บใน Google Sheet ของคุณ</p></footer>
-
-  <script>
-    if (!window.__lineLeaving && (localStorage.getItem('isLoggedIn') !== 'true' || !localStorage.getItem('googleCredential'))) {
-      window.location.href = 'login.html';
-    }
-    if ((localStorage.getItem('userEmail') || '').toLowerCase() !== 'whatman@shc.ac.th') {
-      window.location.href = 'index.html';
-    }
-  </script>
-  <script src="session.js?v=2"></script>
-  <script src="admin.js?v=3"></script>
+  <p>หน้าจัดการการจองย้ายไปอยู่ในระบบใหม่แล้ว <a href="meeting/">เปิดระบบจองห้องประชุม</a></p>
+  <script>location.replace('meeting/');</script>
 </body>
 </html>
