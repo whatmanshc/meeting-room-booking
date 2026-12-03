@@ -1,4 +1,4 @@
-const API_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co/functions/v1/meeting-api';
+﻿const API_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co/functions/v1/meeting-api';
 const ROOMS = ['หอประชุม 1', 'หอประชุม 2', 'หอประชุม 3', 'หอประชุม SacredHeartAuditorium', 'หอประชุมอื่นๆ'];
 let bookings = [];
 let canEdit = false;
@@ -77,6 +77,13 @@ function bookingDate(b) {
   if (typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v)) return v;
   const d = new Date(v);
   return Number.isNaN(d.getTime()) ? String(v || '') : formatDate(d);
+}
+function bookingEndAt(b) {
+  const d = bookingDate(b);
+  const dm = String(d).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const tm = timeLabel(field(b, 'EndTime', 'end_time')).match(/^(\d{1,2}):(\d{2})/);
+  if (!dm || !tm) return null;
+  return new Date(Number(dm[1]), Number(dm[2]) - 1, Number(dm[3]), Number(tm[1]), Number(tm[2]), 0, 0);
 }
 function field(b, upper, lower) { return b[upper] ?? b[lower] ?? ''; }
 function currentRoomBookings() {
@@ -245,11 +252,14 @@ function renderRoomAvailability(date) {
 }
 function renderBookingsList() {
   const userEmail = (localStorage.getItem('userEmail') || '').toLowerCase();
+  const now = new Date();
   const mine = bookings.filter(b => {
     const bEmail = (field(b, 'Email', 'email') || '').toLowerCase();
-    return bEmail === userEmail;
+    if (bEmail !== userEmail) return false;
+    const end = bookingEndAt(b);
+    return !end || end > now;
   });
-  if (!mine.length) { bookingsList.innerHTML = '<p class="empty">ยังไม่มีการจองของคุณ</p>'; return; }
+  if (!mine.length) { bookingsList.innerHTML = '<p class="empty">ไม่มีการจองที่ยังไม่สิ้นสุด</p>'; return; }
   const sorted = [...mine].sort((a,b) => (bookingDate(a)+field(a,'StartTime','start_time')).localeCompare(bookingDate(b)+field(b,'StartTime','start_time')));
   bookingsList.innerHTML = sorted.map(b => `<div class="booking-item"><span class="room-badge">${escapeHtml(field(b,'Room','room'))}</span><div class="details"><strong>${escapeHtml(field(b,'BookerName','booker_name'))}</strong><div class="meta">📅 ${escapeHtml(bookingDate(b))} &nbsp; ⏰ ${escapeHtml(timeLabel(field(b,'StartTime','start_time')))}–${escapeHtml(timeLabel(field(b,'EndTime','end_time')))}</div>${field(b,'Attendees','attendees')?`<div class="meta">👥 ${escapeHtml(field(b,'Attendees','attendees'))} คน</div>`:''}${field(b,'TargetGroup','target_group')?`<div class="meta">🎯 ${escapeHtml(field(b,'TargetGroup','target_group'))}</div>`:''}${field(b,'Equipment','equipment')?`<div class="meta">🔧 ${escapeHtml(field(b,'Equipment','equipment'))}</div>`:''}${field(b,'Purpose','purpose')?`<div class="meta">📝 ${escapeHtml(field(b,'Purpose','purpose'))}</div>`:''}<div class="meta">📞 ${escapeHtml(field(b,'Phone','phone') || 'ไม่ระบุ')}</div>${field(b,'Email','email')?`<div class="meta">✉️ ${escapeHtml(field(b,'Email','email'))}</div>`:''}<div class="booking-actions"><button type="button" class="btn btn-danger btn-sm" data-action="delete" data-row="${b.booking_id}">🗑️ ลบ</button></div></div></div>`).join('');
 }
