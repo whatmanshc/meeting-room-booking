@@ -11,7 +11,8 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',Tahoma,'Noto Sans Thai',sans-serif;background:linear-gradient(180deg,#f7f0e8 0%,#fafafa 300px);color:var(--text);line-height:1.6;padding:24px 16px;min-height:100vh}
 header{text-align:center;margin:0 auto 28px;padding:24px 16px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);max-width:1000px}
-.header-logo img{width:72px;height:72px;border-radius:50%;object-fit:contain;border:3px solid var(--primary);padding:6px;background:#fff;box-shadow:0 4px 12px rgba(139,69,19,.15)}
+.header-logo img,.header-logo svg{width:76px;height:76px;padding:6px;border-radius:18px;background:#fff;border:3px solid var(--primary);box-shadow:0 4px 12px rgba(139,69,19,.15);display:block;margin:0 auto}
+.header-logo svg{object-fit:contain}
 header h1{font-size:1.75rem;color:var(--primary);font-weight:700}
 .subtitle{color:var(--muted);margin-top:4px;font-size:.95rem}
 .user-bar{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;font-size:.9rem;color:var(--muted);flex-wrap:wrap}
