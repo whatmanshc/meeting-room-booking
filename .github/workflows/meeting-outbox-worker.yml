@@ -1,0 +1,49 @@
+name: meeting outbox worker
+
+# Runs every 5 minutes to process outbox and sync to Google Sheets backup.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out workflow files
+        uses: actions/checkout@v4
+
+      - name: Trigger meeting-backup-worker Edge Function
+        env:
+          MEETING_SUPABASE_URL: ${{ secrets.MEETING_SUPABASE_URL }}
+          MEETING_WORKER_SECRET: ${{ secrets.MEETING_WORKER_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MEETING_SUPABASE_URL:-}" ] || [ -z "${MEETING_WORKER_SECRET:-}" ]; then
+            echo "MEETING_SUPABASE_URL or MEETING_WORKER_SECRET not set" >&2
+            exit 1
+          fi
+          response=$(curl -sS -X POST \
+            -H "Authorization: Bearer ${MEETING_WORKER_SECRET}" \
+            -H "Content-Type: application/json" \
+            "${MEETING_SUPABASE_URL}/functions/v1/meeting-backup-worker" \
+            -w "\n%{http_code}")
+          body=$(echo "$response" | head -n -1)
+          code=$(echo "$response" | tail -n 1)
+          echo "HTTP $code"
+          echo "$body"
+          if [ "$code" -ne 200 ]; then
+            echo "Worker invocation failed" >&2
+            exit 1
+          fi
+          ok=$(echo "$body" | jq -r '.ok // false')
+          failed=$(echo "$body" | jq -r '.data.failed // 0')
+          if [ "$ok" != "true" ] || [ "$failed" -gt 0 ]; then
+            echo "Backup failures detected (failed=${failed}); a retry remains queued." >&2
+            exit 1
+          fi
+          echo "Worker completed successfully"
