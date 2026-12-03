@@ -106,8 +106,7 @@ function confirmWrite_(check) {
 function loadMaintenance() {
   if (maintList) maintList.innerHTML = '<p class="empty">กำลังโหลด...</p>';
   fetchMaintRows_().then(function(data) {
-    if (!data || !data.success) throw new Error((data && data.error) || 'Apps Script ตอบกลับไม่สำเร็จ');
-    window._maintData = Array.isArray(data.data) ? data.data : [];
+    window._maintData = Array.isArray(data) ? data : [];
     renderMaintenanceList();
     var el = document.getElementById('connStatus');
     if (el) { el.textContent = 'เชื่อมต่อข้อมูลแล้ว'; el.className = 'status success'; }
