@@ -73,3 +73,15 @@ th{background:#f8fafc;font-size:.8rem}
 .audit-item{padding:8px 12px;border-left:3px solid var(--primary);background:#faf5f0;border-radius:8px;margin-top:8px;font-size:.88rem}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:8px}
 @media(max-width:640px){body{padding:12px 8px}header h1{font-size:1.3rem}.form-grid,.booking-item{grid-template-columns:1fr}.btn{width:100%}.room-badge{max-width:none}}
+@media(min-width:761px){
+  #adminView table{table-layout:fixed;width:100%}
+  #adminView th:nth-child(1),#adminView td:nth-child(1){width:11%}
+  #adminView th:nth-child(2),#adminView td:nth-child(2){width:10%}
+  #adminView th:nth-child(3),#adminView td:nth-child(3){width:12%}
+  #adminView th:nth-child(4),#adminView td:nth-child(4){width:7%}
+  #adminView th:nth-child(5),#adminView td:nth-child(5){width:9%}
+  #adminView th:nth-child(6),#adminView td:nth-child(6){width:19%}
+  #adminView th:nth-child(7),#adminView td:nth-child(7){width:11%}
+  #adminView th:nth-child(8),#adminView td:nth-child(8){width:21%}
+  #adminView td{overflow-wrap:anywhere}
+}
