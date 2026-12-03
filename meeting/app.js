@@ -43,7 +43,7 @@ refreshBtn.addEventListener('click', loadBookings);
 bookingsList.addEventListener('click', e => {
   const btn = e.target.closest('button[data-action]');
   if (!btn) return;
-  const row = Number(btn.dataset.row);
+  const row = btn.dataset.row;
   if (btn.dataset.action === 'edit') startEdit(row);
   else if (btn.dataset.action === 'delete') deleteBookingRow(row);
 });
@@ -82,7 +82,7 @@ function field(b, upper, lower) { return b[upper] ?? b[lower] ?? ''; }
 function currentRoomBookings() {
   const d = dateInput.value;
   const r = roomInput.value;
-  return bookings.filter(b => bookingDate(b) === d && field(b, 'Room', 'room') === r && Number(b.Row ?? b.booking_id) !== editingRow);
+  return bookings.filter(b => bookingDate(b) === d && field(b, 'Room', 'room') === r && String(b.booking_id ?? b.Row ?? '') !== String(editingRow ?? ''));
 }
 function overlaps(start, end, b) {
   const bs = timeToMinutes(field(b, 'StartTime', 'start_time'));
@@ -262,7 +262,12 @@ function populateTimeSelects() {
 }
 function getTimeValue(h,m) { return document.getElementById(h).value + ':' + document.getElementById(m).value; }
 function signature(b) {
-  return [bookingDate({Date:b.date}), b.room, timeLabel(b.startTime), timeLabel(b.endTime)].join('|').toLowerCase();
+  return [
+    bookingDate({ Date: b.date ?? b.Date }),
+    b.room ?? b.Room ?? '',
+    timeLabel(b.startTime ?? b.start_time),
+    timeLabel(b.endTime ?? b.end_time)
+  ].join('|').toLowerCase();
 }
 function signatureOf(b) {
   return signature({ date: bookingDate(b), room: field(b,'Room','room'), startTime: field(b,'StartTime','start_time'), endTime: field(b,'EndTime','end_time') });
