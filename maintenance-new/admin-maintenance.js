@@ -1,7 +1,7 @@
 ﻿const API_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co/functions/v1/maintenance-api';
 
 function apiToken() {
-  return window.getApiToken ? Promise.resolve(window.getApiToken()) : Promise.resolve(localStorage.getItem('googleCredential') || '');
+  return Promise.resolve(localStorage.getItem('googleCredential') || '');
 }
 
 var maintList = document.getElementById('maintList');
