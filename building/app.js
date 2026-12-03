@@ -32,7 +32,6 @@
   var adminRows = [];
   var adminFilter = 'all';
   var adminSearch = '';
-  var adminList = [];
 
   function $(id) { return document.getElementById(id); }
   function esc(v) {
@@ -216,6 +215,7 @@
     $('adminView').classList.add('hidden');
     $('adminLink').classList.add('hidden');
     $('formLink').classList.add('hidden');
+    var consoleLink = $('consoleLink'); if (consoleLink) consoleLink.classList.add('hidden');
     $('headerSignOut').classList.add('hidden');
     $('headerUserName').textContent = '';
     var msg = $('loginMsg');
@@ -229,19 +229,21 @@
     $('userView').classList.toggle('hidden', which !== 'user');
     $('adminView').classList.toggle('hidden', which !== 'admin');
     $('headerSignOut').classList.remove('hidden');
-    if (me && me.isAdmin) {
+    if (me && me.canManage) {
       $('adminLink').classList.toggle('hidden', which === 'admin');
       $('formLink').classList.toggle('hidden', which !== 'admin');
     } else {
       $('adminLink').classList.add('hidden');
       $('formLink').classList.add('hidden');
     }
+    var consoleLink = $('consoleLink');
+    if (consoleLink) consoleLink.classList.toggle('hidden', !(me && me.isAdmin));
   }
 
   function routeTo(which) {
-    if (which === 'admin' && !(me && me.isAdmin)) which = 'user';
+    if (which === 'admin' && !(me && me.canManage)) which = 'user';
     showApp(which);
-    if (which === 'admin') { loadAll(); loadAdmins(); } else loadMine();
+    if (which === 'admin') loadAll(); else loadMine();
   }
 
   function startApp(profile) {
@@ -249,7 +251,9 @@
       email: String(profile.email || localStorage.getItem(KEYS.email) || '').toLowerCase(),
       name: profile.name || localStorage.getItem(KEYS.name) || '',
       isAdmin: !!profile.is_admin,
-      isEditor: !!profile.is_editor
+      isEditor: !!profile.is_editor,
+      isManagement: !!profile.is_management,
+      canManage: !!(profile.can_manage || profile.is_admin || profile.is_management)
     };
     if (profile.work_types) workTypes = profile.work_types;
 
@@ -260,7 +264,7 @@
     $('maintUserEmail').textContent = me.email;
     updateSubType();
     setConn('เชื่อมต่อข้อมูลแล้ว', 'success');
-    routeTo(me.isAdmin ? 'admin' : 'user');
+    routeTo(me.canManage ? 'admin' : 'user');
   }
 
   /* ---------- user view ---------- */
@@ -443,50 +447,6 @@
     });
   }
 
-  /* ---------- admin console (permissions) ---------- */
-  function setAdminConsoleMsg(text, kind) {
-    var el = $('adminConsoleMsg');
-    el.textContent = text || '';
-    el.className = 'status' + (kind ? ' ' + kind : '');
-  }
-
-  function renderAdminConsole() {
-    $('adminRows').innerHTML = adminList.map(function (a) {
-      var self = !!a.is_self;
-      return '<tr>' +
-        '<td>' + esc(a.email) + (self ? ' <span class="meta">(คุณ)</span>' : '') + '</td>' +
-        '<td class="nowrap">' + fmtDate(a.created_at) + '</td>' +
-        '<td><button type="button" class="btn btn-danger btn-sm" data-admin-remove="' + esc(a.email) + '"' +
-          ((adminList.length <= 1) ? ' disabled' : '') + '>ถอดสิทธิ์</button></td>' +
-        '</tr>';
-    }).join('') || '<tr><td colspan="3">ยังไม่มี admin</td></tr>';
-
-    Array.prototype.forEach.call($('adminRows').querySelectorAll('button[data-admin-remove]'), function (b) {
-      b.onclick = function () {
-        var email = b.dataset.adminRemove;
-        var isSelf = !!me && email === me.email;
-        if (!window.confirm('ถอดสิทธิ์ admin ของ "' + email + '" ใช่หรือไม่?' + (isSelf ? '\nคุณจะเข้าหน้าจัดการไม่ได้อีกต่อไป' : ''))) return;
-        setAdminConsoleMsg('กำลังถอดสิทธิ์...');
-        api('admin_remove', { target_email: email }).then(function () {
-          setAdminConsoleMsg('ถอดสิทธิ์ ' + email + ' แล้ว', 'success');
-          loadAdmins();
-        }).catch(function (err) {
-          setAdminConsoleMsg(errorText(err), 'error');
-        });
-      };
-    });
-  }
-
-  function loadAdmins() {
-    api('admin_list').then(function (result) {
-      adminList = (result && result.data) || [];
-      renderAdminConsole();
-    }).catch(function (err) {
-      setAdminConsoleMsg(errorText(err), 'error');
-      $('adminRows').innerHTML = '<tr><td colspan="3">โหลดไม่สำเร็จ</td></tr>';
-    });
-  }
-
   /* ---------- delete ---------- */
   function deleteRow(row, onDone, msgEl, isAdminView) {
     if (!isAdminView) {
@@ -528,32 +488,6 @@
       adminSearch = (this.value || '').trim().toLowerCase();
       renderAdmin();
     };
-
-    $('adminAddForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var input = $('adminEmailInput');
-      var email = (input.value || '').trim().toLowerCase();
-      if (!/^[^@\s]+@shc[.]ac[.]th$/.test(email)) {
-        setAdminConsoleMsg('❌ ต้องเป็นอีเมล @shc.ac.th', 'error');
-        return;
-      }
-      if (/\d/.test(email.split('@')[0])) {
-        setAdminConsoleMsg('❌ ไม่อนุญาตให้ใช้อีเมลที่ชื่อบัญชีมีตัวเลข', 'error');
-        return;
-      }
-      setAdminConsoleMsg('กำลังให้สิทธิ์...');
-      api('admin_add', { target_email: email }).then(function (result) {
-        if (result && result.already_admin) {
-          setAdminConsoleMsg(email + ' เป็น admin อยู่แล้ว', '');
-        } else {
-          setAdminConsoleMsg('ให้สิทธิ์ admin แก่ ' + email + ' แล้ว', 'success');
-        }
-        input.value = '';
-        loadAdmins();
-      }).catch(function (err) {
-        setAdminConsoleMsg(errorText(err), 'error');
-      });
-    });
 
     $('repairForm').addEventListener('submit', function (e) {
       e.preventDefault();
