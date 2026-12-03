@@ -27,6 +27,8 @@ html, body {
   color: var(--text) !important;
   font-family: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, -apple-system, "Segoe UI", sans-serif !important;
 }
+html { color-scheme: dark; }
+select { color-scheme: dark; }
 
 body {
   background-image:
@@ -69,6 +71,21 @@ input:focus, select:focus, textarea:focus {
 input[readonly] {
   background: rgba(255, 255, 255, .03) !important;
   color: var(--text-soft) !important;
+}
+select {
+  background-color: #0e1526 !important;
+  color: #f5f3ff !important;
+}
+select option, select optgroup {
+  background-color: #0e1526 !important;
+  color: #f5f3ff !important;
+}
+select option:checked, select option:hover {
+  background-color: #2f6bff !important;
+  color: #fff !important;
+}
+select option:disabled {
+  color: rgba(179, 190, 216, .55) !important;
 }
 input::placeholder, textarea::placeholder { color: rgba(179, 190, 216, .62) !important; }
 label { color: var(--text-soft) !important; }
