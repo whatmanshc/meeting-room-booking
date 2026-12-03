@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>จัดการการจองห้องประชุม</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:18px; }
+    .stat { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px; }
+    .stat strong { display:block; font-size:1.6rem; color:var(--primary); }
+    .filters { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+    .filters input, .filters select { min-width:150px; }
+    .admin-table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    .admin-table th, .admin-table td { border-bottom:1px solid var(--border); padding:9px 7px; text-align:left; vertical-align:top; }
+    .admin-table th { background:var(--primary-soft); white-space:nowrap; }
+    .admin-table td small { color:var(--muted); display:block; }
+    .admin-actions { display:flex; gap:6px; flex-wrap:wrap; }
+    .edit-panel { display:none; margin-bottom:18px; }
+    .edit-panel.open { display:block; }
+    .edit-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+    .edit-grid label { display:flex; flex-direction:column; gap:4px; font-size:.85rem; }
+    .edit-grid input, .edit-grid select { width:100%; }
+    .edit-grid .wide { grid-column:1/-1; }
+    @media (max-width:700px) { .admin-table { display:block; overflow-x:auto; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-logo"><img src="logo_small.png" alt="โลโก้โรงเรียน" /></div>
+    <h1>🛠️ จัดการการจองห้องประชุม</h1>
+    <p class="subtitle">สำหรับผู้ดูแลระบบ — โรงเรียนพระหฤทัยคอนแวนต์</p>
+    <div class="user-bar">
+      <span id="headerUserName"></span>
+      <a href="index.html" class="btn btn-secondary" style="padding:6px 12px;font-size:.85rem;">← หน้าจอง</a>
+      <a href="../home.html" class="btn btn-secondary" style="padding:6px 12px;font-size:.85rem;">หน้าหลัก</a>
+      <button id="headerSignOut" class="btn btn-secondary" style="padding:6px 12px;font-size:.85rem;">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="connStatus" class="status" role="status" aria-live="polite">กำลังเชื่อมต่อฐานข้อมูล...</p>
+    <div id="adminNotice" class="status" role="status" aria-live="polite"></div>
+
+    <section class="card">
+      <div class="list-header">
+        <h2>ภาพรวม</h2>
+        <button id="refreshBtn" class="btn btn-secondary">🔄 รีเฟรช</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat"><span>รายการที่ใช้งาน</span><strong id="statTotal">0</strong></div>
+        <div class="stat"><span>รายการวันนี้</span><strong id="statToday">0</strong></div>
+        <div class="stat"><span>คิวสำรองค้าง</span><strong id="statPending">0</strong></div>
+        <div class="stat"><span>สำรองล้มเหลว</span><strong id="statDead">0</strong></div>
+      </div>
+      <div class="filters">
+        <input id="searchInput" type="search" placeholder="ค้นหาชื่อ/อีเมล/ห้อง/วัตถุประสงค์" />
+        <input id="dateFilter" type="date" />
+        <select id="roomFilter"><option value="">ทุกห้อง</option></select>
+        <button id="clearFilter" class="btn btn-secondary">ล้างตัวกรอง</button>
+      </div>
+    </section>
+
+    <section id="editPanel" class="card edit-panel">
+      <div class="list-header">
+        <h2>แก้ไขรายการ</h2>
+        <button id="cancelEdit" class="btn btn-secondary">ยกเลิก</button>
+      </div>
+      <form id="editForm">
+        <input type="hidden" id="editId" />
+        <input type="hidden" id="editVersion" />
+        <div class="edit-grid">
+          <label>ชื่อผู้จอง<input id="editBookerName" required /></label>
+          <label>อีเมล<input id="editEmail" disabled /></label>
+          <label>เบอร์โทร<input id="editPhone" /></label>
+          <label>ห้องประชุม<select id="editRoom" required></select></label>
+          <label>วันที่<input id="editDate" type="date" required /></label>
+          <label>เวลาเริ่ม<input id="editStart" type="time" required /></label>
+          <label>เวลาสิ้นสุด<input id="editEnd" type="time" required /></label>
+          <label>จำนวนผู้เข้าประชุม<input id="editAttendees" type="number" min="1" required /></label>
+          <label>กลุ่มเป้าหมาย<input id="editTargetGroup" required /></label>
+          <label class="wide">รายการอุปกรณ์<textarea id="editEquipment" rows="2"></textarea></label>
+          <label class="wide">วัตถุประสงค์<textarea id="editPurpose" rows="3" required></textarea></label>
+        </div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary">บันทึกการแก้ไข</button></div>
+        <p id="editMsg" class="status"></p>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="list-header"><h2>รายการจองทั้งหมด</h2></div>
+      <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>วัน/เวลา</th><th>ห้อง</th><th>ผู้จอง</th><th>รายละเอียด</th><th>จัดการ</th></tr></thead><tbody id="adminRows"><tr><td colspan="5">กำลังโหลด...</td></tr></tbody></table></div>
+    </section>
+  </main>
+
+  <footer><p>ข้อมูลหลัก Supabase • เฉพาะผู้ดูแลระบบ</p></footer>
+
+  <script>
+    (function () {
+      const ok = localStorage.getItem('isLoggedIn') === 'true'
+        && !!localStorage.getItem('supabaseRefreshToken')
+        && !!localStorage.getItem('supabaseAccessToken')
+        && (localStorage.getItem('userEmail') || '').toLowerCase() === 'whatman@shc.ac.th';
+      if (!ok) window.location.replace('index.html');
+    })();
+  </script>
+  <script src="session.js?v=3"></script>
+  <script src="admin.js?v=1"></script>
+</body>
+</html>

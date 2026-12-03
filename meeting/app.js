@@ -33,7 +33,7 @@ if (bookerEmailInput && localStorage.getItem('userEmail')) bookerEmailInput.valu
 const bookerNameInput = document.getElementById('bookerName');
 if (bookerNameInput && localStorage.getItem('userName')) bookerNameInput.value = localStorage.getItem('userName');
 document.getElementById('headerSignOut')?.addEventListener('click', () => {
-  ['userEmail', 'userName', 'userPicture', 'googleCredential', 'googleAccessToken', 'googleAccessTokenExpiry', 'isLoggedIn'].forEach(k => localStorage.removeItem(k));
+  ['userEmail', 'userName', 'userPicture', 'googleCredential', 'googleAccessToken', 'googleAccessTokenExpiry', 'supabaseAccessToken', 'supabaseRefreshToken', 'supabaseExpiresAt', 'isLoggedIn'].forEach(k => localStorage.removeItem(k));
   clearBookingCache(true);
   window.location.href = 'login.html';
 });

@@ -106,11 +106,21 @@ function signOut() {
 
 document.addEventListener('DOMContentLoaded', () => {
   const isLoggedIn = localStorage.getItem('isLoggedIn');
-  if (isLoggedIn === 'true' && (localStorage.getItem('supabaseAccessToken') || localStorage.getItem('googleCredential'))) {
+  const hasSupabaseSession = !!localStorage.getItem('supabaseAccessToken') && !!localStorage.getItem('supabaseRefreshToken');
+  if (isLoggedIn === 'true' && hasSupabaseSession) {
     window.location.replace('index.html');
     return;
-  } else if (isLoggedIn === 'true') {
+  }
+  if (isLoggedIn === 'true') {
     ['userEmail', 'userName', 'userPicture', 'googleCredential', 'supabaseAccessToken', 'supabaseRefreshToken', 'supabaseExpiresAt', 'isLoggedIn'].forEach(k => localStorage.removeItem(k));
+  }
+
+  if (new URLSearchParams(location.search).get('expired') === '1') {
+    const msg = document.getElementById('loginMsg');
+    if (msg) {
+      msg.textContent = 'เซสชันเดิมหมดอายุ กรุณาเข้าสู่ระบบใหม่';
+      msg.className = 'status error';
+    }
   }
 
   const signOutBtn = document.getElementById('signOutBtn');

@@ -17,6 +17,7 @@
     <div class="user-bar">
       <span id="headerUserName"></span>
       <a href="../home.html" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">← กลับ</a>
+      <a id="adminLink" href="admin.html" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;display:none;">🛠️ จัดการ</a>
       <button id="headerSignOut" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">ออกจากระบบ</button>
     </div>
   </header>
@@ -94,11 +95,16 @@
   <footer><p>ข้อมูลหลักอยู่ที่ Supabase • ระบบสำรอง Google Sheet กำลังตั้งค่า</p></footer>
 
   <script>
-    if (!window.__lineLeaving && (localStorage.getItem('isLoggedIn') !== 'true' || !localStorage.getItem('googleCredential'))) {
-      window.location.href = 'login.html';
-    }
+    (function () {
+      const hasSupabaseSession = localStorage.getItem('isLoggedIn') === 'true'
+        && !!localStorage.getItem('supabaseRefreshToken')
+        && !!localStorage.getItem('supabaseAccessToken');
+      if (!window.__lineLeaving && !hasSupabaseSession) {
+        window.location.replace('login.html?expired=1');
+      }
+    })();
   </script>
-  <script src="session.js?v=2"></script>
-  <script src="app.js?v=5"></script>
+  <script src="session.js?v=3"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
