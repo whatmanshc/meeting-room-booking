@@ -1,7 +1,6 @@
-const API_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co/functions/v1/meeting-api';
+﻿const API_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co/functions/v1/meeting-api';
 const ROOMS = ['หอประชุม 1', 'หอประชุม 2', 'หอประชุม 3', 'หอประชุม SacredHeartAuditorium', 'หอประชุมอื่นๆ'];
 let bookings = [];
-let stats = { pending: 0, processing: 0, dead: 0, done: 0 };
 
 const $ = (id) => document.getElementById(id);
 const adminRows = $('adminRows');
@@ -83,14 +82,6 @@ async function loadAll() {
     render();
     connStatus.textContent = 'เชื่อมต่อข้อมูลแล้ว';
     connStatus.className = 'status success';
-    try {
-      const nextStats = await api('outbox_stats', {});
-      stats = nextStats || stats;
-      renderStats();
-    } catch (err) {
-      adminNotice.textContent = 'อ่านสถานะคิวสำรองไม่ได้: ' + err.message;
-      adminNotice.className = 'status error';
-    }
   } catch (err) {
     connStatus.textContent = 'เชื่อมต่อไม่ได้: ' + err.message;
     connStatus.className = 'status error';
@@ -99,10 +90,16 @@ async function loadAll() {
 }
 
 function renderStats() {
-  $('statTotal').textContent = bookings.length;
-  $('statToday').textContent = bookings.filter(b => String(field(b, 'date')) === todayString()).length;
-  $('statPending').textContent = Number(stats.pending || 0) + Number(stats.processing || 0);
-  $('statDead').textContent = Number(stats.dead || 0);
+  const today = bookings.filter(b => String(field(b, 'date')) === todayString());
+  const now = new Date();
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const remaining = today.filter(b => {
+    const m = String(field(b, 'end_time') || '').match(/^(\d{1,2}):(\d{2})/);
+    if (!m) return true;
+    return Number(m[1]) * 60 + Number(m[2]) > nowMinutes;
+  }).length;
+  $('statToday').textContent = today.length;
+  $('statRemaining').textContent = remaining;
 }
 
 function filteredRows() {
