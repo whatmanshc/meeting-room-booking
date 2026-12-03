@@ -1,0 +1,72 @@
+/* Building repair-request app — brown/cream theme.
+   Kept visually aligned with the original Apps Script Building page. */
+:root{
+  --bg:#faf5f0;--card:#fff;--primary:#8b4513;--primary-hover:#6f3410;
+  --primary-soft:#f5ebe1;--secondary:#f3ede7;--secondary-hover:#e8ddd2;
+  --text:#3b2a1d;--text-soft:#6b5544;--muted:#8a7564;--border:#e3d8cc;
+  --success:#0f9d6e;--error:#b45309;--warning:#d97706;
+  --radius:16px;--radius-sm:10px;
+  --shadow:0 4px 20px rgba(59,42,29,.06);--shadow-hover:0 8px 30px rgba(139,69,19,.14)
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,'Noto Sans Thai',sans-serif;background:linear-gradient(180deg,#f7f0e8 0%,#fafafa 300px);color:var(--text);line-height:1.6;padding:24px 16px;min-height:100vh}
+header{text-align:center;margin:0 auto 28px;padding:24px 16px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);max-width:1000px}
+.header-logo img{width:72px;height:72px;border-radius:50%;object-fit:contain;border:3px solid var(--primary);padding:6px;background:#fff;box-shadow:0 4px 12px rgba(139,69,19,.15)}
+header h1{font-size:1.75rem;color:var(--primary);font-weight:700}
+.subtitle{color:var(--muted);margin-top:4px;font-size:.95rem}
+.user-bar{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;font-size:.9rem;color:var(--muted);flex-wrap:wrap}
+main{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.card{background:var(--card);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.card h2{font-size:1.2rem;margin-bottom:16px;font-weight:600}
+input,select,textarea{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:.95rem;font-family:inherit;margin-top:6px;background:#fafafa;color:var(--text)}
+textarea{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(139,69,19,.1)}
+input[readonly]{background:#f1f5f9;color:var(--text-soft)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:16px}
+label{display:flex;flex-direction:column;font-size:.85rem;font-weight:500;color:var(--text-soft)}
+.btn{padding:11px 22px;border:none;border-radius:var(--radius-sm);font-size:.95rem;cursor:pointer;font-weight:500;font-family:inherit;text-decoration:none;display:inline-block}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-hover));color:#fff;box-shadow:0 4px 12px rgba(139,69,19,.25)}
+.btn-secondary{background:var(--secondary);color:var(--text)}
+.btn-secondary:hover{background:var(--secondary-hover)}
+.btn-danger{background:#fef3c7;color:#b45309}
+.btn-sm{padding:6px 12px;font-size:.85rem}
+.form-actions,.booking-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.status{margin-top:12px;font-size:.9rem;min-height:20px;padding:8px 12px;border-radius:var(--radius-sm)}
+.status.success{color:var(--success);background:#ecfdf5}
+.status.error{color:var(--error);background:#fffbeb}
+.list-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:8px;flex-wrap:wrap}
+.list-header h2{margin:0}
+.bookings-list{display:flex;flex-direction:column;gap:12px}
+.booking-item{border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;display:grid;grid-template-columns:auto 1fr;gap:12px;background:#fafafa}
+.room-badge{background:linear-gradient(135deg,var(--primary),var(--primary-hover));color:#fff;padding:4px 10px;border-radius:6px;font-size:.8rem;font-weight:600;max-width:120px;text-align:center}
+.details{display:flex;flex-direction:column;gap:4px}
+.meta{font-size:.85rem;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:24px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:#f8fafc;font-size:.8rem}
+.status-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;white-space:nowrap}
+.status-pill.received{background:#fef3c7;color:#b45309}
+.status-pill.repairing{background:#f5e6d3;color:#7c2d12}
+.status-pill.done{background:#dcfce7;color:#15803d}
+.status-pill.cancel{background:#e2e8f0;color:#64748b}
+.status-btns{display:flex;flex-direction:row;flex-wrap:nowrap;gap:8px;margin-top:8px;align-items:stretch;width:100%}
+.btn-status{flex:1 1 0;min-width:0;padding:7px 8px;font-size:.82rem;line-height:1.25;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;font-family:inherit;white-space:normal;overflow-wrap:break-word;text-align:center;transition:background .12s,border-color .12s}
+.btn-status:hover:not(:disabled){background:var(--secondary);border-color:var(--muted)}
+.btn-status.active{background:var(--primary-soft);border-color:var(--primary);color:var(--primary);font-weight:700}
+.btn-status:disabled{cursor:default;opacity:.85}
+.admin-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn-history{flex:1 1 0;min-width:90px;padding:8px 12px;font-size:.82rem;line-height:1.25;border-radius:8px;border:1px dashed var(--muted);background:var(--secondary);color:var(--text-soft);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.btn-history:hover{background:#e2e8f0;color:var(--text);border-style:solid;border-color:var(--muted)}
+.btn-delete{flex:1 1 0;min-width:90px;padding:8px 12px;font-size:.82rem;line-height:1.25;border-radius:8px;border:1px solid #f59e0b;background:#fef3c7;color:#b45309;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.btn-delete:hover{background:#fde68a;border-color:#d97706}
+@media(max-width:640px){.status-btns{flex-wrap:wrap;gap:6px}.btn-status{flex:1 1 30%;font-size:.78rem}}
+.nowrap{white-space:nowrap}
+.hidden{display:none}
+.login-container{max-width:480px;margin:24px auto;text-align:center;padding:28px 24px}
+.login-container h1{font-size:1.4rem;color:var(--primary);font-weight:700;margin:8px 0 2px}
+.login-container h2{margin-top:18px}
+.hint{color:var(--muted);margin:8px 0 16px;font-size:.95rem}
+.audit-item{padding:8px 12px;border-left:3px solid var(--primary);background:#faf5f0;border-radius:8px;margin-top:8px;font-size:.88rem}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:8px}
+@media(max-width:640px){body{padding:12px 8px}header h1{font-size:1.3rem}.form-grid,.booking-item{grid-template-columns:1fr}.btn{width:100%}.room-badge{max-width:none}}
