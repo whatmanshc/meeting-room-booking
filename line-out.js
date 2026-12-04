@@ -22,7 +22,7 @@
     document.body.style.overflow = 'hidden';
 
     var vw = Math.max(280, Math.min((window.visualViewport && window.visualViewport.width) || window.innerWidth || 390, 420));
-    var vh = Math.max(400, (window.visualViewport && window.visualViewport.height) || window.innerHeight || 720);
+    var vh = Math.max(400, (window.visualViewport && window.visualViewport.height) || 0, window.innerHeight || 0);
     var textWidth = Math.max(232, vw - 48);
 
     var box = document.createElement('div');
@@ -44,7 +44,7 @@
     link.style.cssText = 'display:inline-block;padding:14px 28px;background:#dc2626;color:#fff;border-radius:10px;font-size:16px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px rgba(220,38,38,.3);';
 
     var hint = document.createElement('p');
-    hint.innerHTML = 'หรือแตะ <b>⋯</b> มุมขวาบนใน LINE แล้วเลือก <b>เปิดในเบราว์เซอร์</b>';
+    hint.innerHTML = 'หรือแตะ <b>⋯</b> ใน LINE แล้วเลือก <b>เปิดในเบราว์เซอร์</b>';
     hint.style.cssText = 'margin-top:16px;color:#94a3b8;font-size:13px;line-height:1.6;max-width:' + textWidth + 'px;';
 
     box.appendChild(heading);
