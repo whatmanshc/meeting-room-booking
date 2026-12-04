@@ -1,6 +1,6 @@
 // Google Sign-In callback for Supabase OAuth
-const SUPABASE_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxrd3R1dHVtdmR6ZXN1dmVzYndoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTYwMDEsImV4cCI6MjExMTczMjAwMX0.cELDAyEkCP0wATWCLMQdzlhba-92UgoVxGZNtdgOBGE';
+const SUPABASE_URL = 'https://YOUR_PROJECT.supabase.co';
+const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
 
 async function handleCredentialResponse(response) {
   const credential = response.credential;
@@ -11,12 +11,12 @@ async function handleCredentialResponse(response) {
     const picture = payload.picture;
 
     if (!email || !email.endsWith('@shc.ac.th')) {
-      document.getElementById('loginMsg').textContent = 'âŒ à¸­à¸™à¸¸à¸à¸²à¸•à¹€à¸‰à¸žà¸²à¸°à¸šà¸±à¸à¸Šà¸µ @shc.ac.th à¹€à¸—à¹ˆà¸²à¸™à¸±à¹‰à¸™';
+      document.getElementById('loginMsg').textContent = '❌ อนุญาตเฉพาะบัญชี @shc.ac.th เท่านั้น';
       document.getElementById('loginMsg').className = 'status error';
       return;
     }
     if (/\d/.test(name || '')) {
-      document.getElementById('loginMsg').textContent = 'âŒ à¹„à¸¡à¹ˆà¸­à¸™à¸¸à¸à¸²à¸•à¹ƒà¸«à¹‰à¹€à¸‚à¹‰à¸²à¹ƒà¸Šà¹‰à¸‡à¸²à¸™à¸šà¸±à¸à¸Šà¸µà¸—à¸µà¹ˆà¸Šà¸·à¹ˆà¸­à¸¡à¸µà¸•à¸±à¸§à¹€à¸¥à¸‚';
+      document.getElementById('loginMsg').textContent = '❌ ไม่อนุญาตให้เข้าใช้งานบัญชีที่ชื่อมีตัวเลข';
       document.getElementById('loginMsg').className = 'status error';
       return;
     }
@@ -50,9 +50,9 @@ async function handleCredentialResponse(response) {
     localStorage.setItem('isLoggedIn', 'true');
 
     showUserInfo(name, email);
-    setTimeout(() => window.location.replace('index.html'), 500);
+    setTimeout(() => window.location.replace('maintenance.html'), 500);
   } catch (err) {
-    document.getElementById('loginMsg').textContent = `âŒ à¹€à¸‚à¹‰à¸²à¸ªà¸¹à¹ˆà¸£à¸°à¸šà¸šà¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ: ${err.message}`;
+    document.getElementById('loginMsg').textContent = `❌ เข้าสู่ระบบไม่สำเร็จ: ${err.message}`;
     document.getElementById('loginMsg').className = 'status error';
   }
 }
@@ -89,11 +89,10 @@ window.getApiToken = async function() {
   const expiresAt = Number(localStorage.getItem('supabaseExpiresAt') || 0);
   const accessToken = localStorage.getItem('supabaseAccessToken');
   if (accessToken && expiresAt > Date.now() + 60000) return accessToken;
-  try {
-    return await refreshSupabaseToken();
-  } catch (err) {
-    throw new Error('SESSION_EXPIRED');
-  }
+  return refreshSupabaseToken().catch(err => {
+    // If refresh fails, fall back to Google ID token for Edge Function verification
+    return localStorage.getItem('googleCredential');
+  });
 };
 
 function signOut() {
@@ -107,21 +106,11 @@ function signOut() {
 document.addEventListener('DOMContentLoaded', () => {
   if (window.__lineLeaving) return;
   const isLoggedIn = localStorage.getItem('isLoggedIn');
-  const hasSupabaseSession = !!localStorage.getItem('supabaseAccessToken') && !!localStorage.getItem('supabaseRefreshToken');
-  if (isLoggedIn === 'true' && hasSupabaseSession) {
-    window.location.replace('index.html');
+  if (isLoggedIn === 'true' && (localStorage.getItem('supabaseAccessToken') || localStorage.getItem('googleCredential'))) {
+    window.location.replace('maintenance.html');
     return;
-  }
-  if (isLoggedIn === 'true') {
+  } else if (isLoggedIn === 'true') {
     ['userEmail', 'userName', 'userPicture', 'googleCredential', 'supabaseAccessToken', 'supabaseRefreshToken', 'supabaseExpiresAt', 'isLoggedIn'].forEach(k => localStorage.removeItem(k));
-  }
-
-  if (new URLSearchParams(location.search).get('expired') === '1') {
-    const msg = document.getElementById('loginMsg');
-    if (msg) {
-      msg.textContent = 'à¹€à¸‹à¸ªà¸Šà¸±à¸™à¹€à¸”à¸´à¸¡à¸«à¸¡à¸”à¸­à¸²à¸¢à¸¸ à¸à¸£à¸¸à¸“à¸²à¹€à¸‚à¹‰à¸²à¸ªà¸¹à¹ˆà¸£à¸°à¸šà¸šà¹ƒà¸«à¸¡à¹ˆ';
-      msg.className = 'status error';
-    }
   }
 
   const signOutBtn = document.getElementById('signOutBtn');
