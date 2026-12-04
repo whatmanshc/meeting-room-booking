@@ -83,12 +83,12 @@
 
   <script src="session.js?v=2"></script>
   <script>
+    if (window.__lineLeaving) return;
     if (window.warmApiToken) window.warmApiToken();
     document.querySelectorAll('.choice-card').forEach(function (card) {
       card.addEventListener('mouseenter', function () { if (window.warmApiToken) window.warmApiToken(); });
       card.addEventListener('focus', function () { if (window.warmApiToken) window.warmApiToken(); });
     });
-    if (window.__lineLeaving) return;
     if (!window.__lineLeaving && (localStorage.getItem('isLoggedIn') !== 'true' || !localStorage.getItem('googleCredential'))) {
       window.location.href = 'login.html';
     }
