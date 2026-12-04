@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="line-out.js?v=4"></script>
+  <title>Admin console — ระบบงานซ่อมบำรุง</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="/meeting-room-booking/emc-theme.css?v=3" />
+  <style>
+    .stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-bottom:16px; }
+    .stat { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px; }
+    .stat span { display:block; color:var(--muted); font-size:.9rem; margin-bottom:4px; }
+    .stat strong { font-size:1.6rem; color:var(--primary); }
+    .table-wrap { overflow-x:auto; }
+  </style>
+  <link rel="icon" type="image/png" href="/meeting-room-booking/favicon.png" />
+</head>
+<body>
+  <header>
+    <div class="header-logo"><img src="logo_small.png" alt="โลโก้โรงเรียน" /></div>
+    <h1>🔐 Admin console</h1>
+    <p class="subtitle">จัดการสิทธิ์ผู้ดูแล · ระบบงานซ่อมบำรุง</p>
+    <div class="user-bar">
+      <span id="headerUserName"></span>
+      <a href="index.html" class="btn btn-secondary" style="padding:6px 12px;font-size:.85rem;">← หน้าจัดการ</a>
+      <button id="headerSignOut" class="btn btn-secondary" style="padding:6px 12px;font-size:.85rem;">ออกจากระบบ</button>
+    </div>
+  </header>
+  <main>
+    <p id="connStatus" class="status" role="status" aria-live="polite">กำลังเชื่อมต่อฐานข้อมูล...</p>
+    <section id="app" class="hidden">
+      <section class="card" id="overviewSection">
+        <div class="list-header"><h2>ภาพรวม</h2></div>
+        <div class="stat-grid">
+          <div class="stat"><span>จำนวน admin</span><strong id="statAdminCount">0</strong></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="list-header"><h2>รายชื่อ admin</h2></div>
+        <form id="adminAddForm" class="form-grid" style="margin-bottom:12px">
+          <label>อีเมล @shc.ac.th<input type="email" id="adminEmailInput" required placeholder="name@shc.ac.th" autocomplete="off" /></label>
+          <button type="submit" class="btn btn-primary">ให้สิทธิ์ admin</button>
+        </form>
+        <p id="adminMsg" class="status"></p>
+        <div class="table-wrap">
+          <table><thead><tr><th>อีเมล</th><th class="nowrap">ให้สิทธิ์เมื่อ</th><th class="nowrap">จัดการ</th></tr></thead>
+            <tbody id="adminRows"><tr><td colspan="3">กำลังโหลด...</td></tr></tbody></table>
+        </div>
+      </section>
+    </section>
+  </main>
+  <footer><p>ข้อมูลจัดเก็บในฐานข้อมูลโรงเรียน — อนุญาตเฉพาะบัญชี @shc.ac.th</p></footer>
+  <script>
+    (function () {
+      const ok = localStorage.getItem('isLoggedIn') === 'true'
+        && !!localStorage.getItem('supabaseRefreshToken')
+        && !!localStorage.getItem('supabaseAccessToken');
+      if (!ok && !window.__lineLeaving) window.location.replace('login.html');
+    })();
+  </script>
+  <script src="session.js?v=5"></script>
+  <script src="admin-console.js?v=1"></script>
+</body>
+</html>

@@ -37,6 +37,7 @@
       <span id="headerUserName"></span>
       <a href="index.html" class="btn btn-secondary" style="padding:6px 12px;font-size:.85rem;">← หน้าจอง</a>
       <a href="../home.html" class="btn btn-secondary" style="padding:6px 12px;font-size:.85rem;">หน้าหลัก</a>
+      <a href="admin-console.html" class="btn btn-secondary" style="padding:6px 12px;font-size:.85rem;">🔐 Admin console</a>
       <button id="headerSignOut" class="btn btn-secondary" style="padding:6px 12px;font-size:.85rem;">ออกจากระบบ</button>
     </div>
   </header>
@@ -96,16 +97,22 @@
 
   <footer><p>ข้อมูลหลัก Supabase • เฉพาะผู้ดูแลระบบ</p></footer>
 
+  <script src="session.js?v=4"></script>
   <script>
-    (function () {
-      const ok = localStorage.getItem('isLoggedIn') === 'true'
-        && !!localStorage.getItem('supabaseRefreshToken')
-        && !!localStorage.getItem('supabaseAccessToken')
-        && (localStorage.getItem('userEmail') || '').toLowerCase() === 'whatman@shc.ac.th';
-      if (!ok && !window.__lineLeaving) window.location.replace('index.html');
+    (async function () {
+      if (window.__lineLeaving) return;
+      const okLogin = localStorage.getItem('isLoggedIn') === 'true' && !!localStorage.getItem('supabaseRefreshToken') && !!localStorage.getItem('supabaseAccessToken');
+      if (!okLogin) { window.location.replace('index.html'); return; }
+      if (window.getApiToken) { try { await window.getApiToken(); } catch (e) {} }
+      let token = localStorage.getItem('supabaseAccessToken') || localStorage.getItem('googleCredential');
+      if (!token) { window.location.replace('index.html'); return; }
+      const SUPABASE_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co';
+      const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxrd3R1dHVtdmR6ZXN1dmVzYndoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTYwMDEsImV4cCI6MjExMTczMjAwMX0.cELDAyEkCP0wATWCLMQdzlhba-92UgoVxGZNtdgOBGE';
+      fetch(SUPABASE_URL + '/rest/v1/rpc/meeting_admin_list', { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: '{}' })
+        .then(function (r) { if (!r.ok) { window.location.replace('index.html'); } })
+        .catch(function () { window.location.replace('index.html'); });
     })();
   </script>
-  <script src="session.js?v=4"></script>
   <script src="admin.js?v=2"></script>
 </body>
 </html>

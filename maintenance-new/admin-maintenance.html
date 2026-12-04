@@ -37,6 +37,7 @@
     <div class="user-bar">
       <span id="headerUserName"></span>
       <a href="index.html" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">← กลับ</a>
+      <a href="admin-console.html" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">🔐 Admin console</a>
       <button id="headerSignOut" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">ออกจากระบบ</button>
     </div>
   </header>
@@ -60,15 +61,25 @@
 
   <footer><p>ข้อมูลจัดเก็บใน Supabase (หลัก) และ Google Sheet (สำรอง)</p></footer>
 
-  <script>
-    if (!window.__lineLeaving && (localStorage.getItem('isLoggedIn') !== 'true' || !localStorage.getItem('googleCredential'))) {
-      window.location.href = 'login.html';
-    }
-    if (!window.__lineLeaving && (localStorage.getItem('userEmail') || '').toLowerCase() !== 'whatman@shc.ac.th') {
-      window.location.href = 'index.html';
-    }
-  </script>
   <script src="session.js?v=5"></script>
+  <script>
+    (async function () {
+      if (window.__lineLeaving) return;
+      if ((localStorage.getItem('isLoggedIn') !== 'true' || !localStorage.getItem('googleCredential')) && !window.__lineLeaving) {
+        window.location.href = 'login.html';
+      }
+      if (!window.__lineLeaving) {
+        if (window.getApiToken) { try { await window.getApiToken(); } catch (e) {} }
+        let token = localStorage.getItem('supabaseAccessToken') || localStorage.getItem('googleCredential');
+        if (!token) { window.location.href = 'index.html'; return; }
+        const SUPABASE_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxrd3R1dHVtdmR6ZXN1dmVzYndoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTYwMDEsImV4cCI6MjExMTczMjAwMX0.cELDAyEkCP0wATWCLMQdzlhba-92UgoVxGZNtdgOBGE';
+        fetch(SUPABASE_URL + '/rest/v1/rpc/maintenance_admin_list', { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: '{}' })
+          .then(function (r) { if (!r.ok) { window.location.href = 'index.html'; } })
+          .catch(function () { window.location.href = 'index.html'; });
+      }
+    })();
+  </script>
   <script src="admin-maintenance.js?v=8"></script>
 </body>
 </html>
