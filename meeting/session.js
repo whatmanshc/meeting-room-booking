@@ -44,6 +44,7 @@ window.getApiToken = async function() {
     return await refreshInFlight;
   } catch (err) {
     if (err.status === 400 || err.status === 401 || !localStorage.getItem('supabaseRefreshToken')) {
+      if (window.__lineLeaving) return;
       clearMeetingSession();
       window.location.replace('login.html?expired=1');
     }
