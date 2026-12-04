@@ -6,6 +6,7 @@
   var SUPABASE_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co';
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxrd3R1dHVtdmR6ZXN1dmVzYndoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTYwMDEsImV4cCI6MjExMTczMjAwMX0.cELDAyEkCP0wATWCLMQdzlhba-92UgoVxGZNtdgOBGE';
   var API_URL = SUPABASE_URL + '/functions/v1/building-api';
+  var CATS = ['น้ำ','ไฟ','แอร์','อื่นๆ'];
   var KEYS = {
     access: 'building.supabaseAccessToken',
     refresh: 'building.supabaseRefreshToken',
@@ -142,25 +143,49 @@
   }
 
   /* roles tables */
-  function renderTable(tbodyId, countId, list, kind, msgId, empty) {
-    $(countId).textContent = list.length;
-    $(tbodyId).innerHTML = list.map(function (a) {
+  function catChecks(email, selected, disabled) {
+    return '<div class="perm-checks">' + CATS.map(function (c) {
+      var id = 'cat-' + email.replace(/[^a-z0-9]/gi, '_') + '-' + c;
+      var on = selected.indexOf(c) !== -1 ? ' checked' : '';
+      var dis = disabled ? ' disabled' : '';
+      return '<label for="' + esc(id) + '"><input type="checkbox" id="' + esc(id) + '" data-email="' + esc(email) + '" data-cat="' + esc(c) + '"' + on + dis + ' /> ' + esc(c) + '</label>';
+    }).join('') + '</div>';
+  }
+  function renderAdminTable(list) {
+    $('cntAdmin').textContent = list.length;
+    $('adminRows').innerHTML = list.map(function (a) {
       return '<tr><td>' + esc(a.email) + (a.is_self ? ' <span class="meta">(คุณ)</span>' : '') + '</td>' +
         '<td class="nowrap">' + fmtDate(a.created_at) + '</td>' +
-        '<td><button type="button" class="btn btn-danger btn-sm" data-rm="' + kind + '" data-email="' + esc(a.email) + '"' +
-          ((kind === 'admin' && list.length <= 1) ? ' disabled' : '') + '>ถอดสิทธิ์</button></td></tr>';
-    }).join('') || '<tr><td colspan="3">' + empty + '</td></tr>';
-    Array.prototype.forEach.call($(tbodyId).querySelectorAll('button[data-rm]'), function (b) {
-      b.onclick = function () { removeRole(kind, b.dataset.email, msgId); };
+        '<td><button type="button" class="btn btn-danger btn-sm" data-rm="admin" data-email="' + esc(a.email) + '"' +
+          (list.length <= 1 ? ' disabled' : '') + '>ถอดสิทธิ์</button></td></tr>';
+    }).join('') || '<tr><td colspan="3">ยังไม่มี admin</td></tr>';
+    Array.prototype.forEach.call($('adminRows').querySelectorAll('button[data-rm]'), function (b) {
+      b.onclick = function () { removeRole('admin', b.dataset.email, 'adminMsg'); };
+    });
+  }
+  function renderMgmtTable(list) {
+    $('cntMgmt').textContent = list.length;
+    $('mgmtRows').innerHTML = list.map(function (a) {
+      var cats = Array.isArray(a.categories) ? a.categories : [];
+      return '<tr><td>' + esc(a.email) + (a.is_self ? ' <span class="meta">(คุณ)</span>' : '') + '</td>' +
+        '<td>' + catChecks(a.email, cats, false) + '<div class="meta" style="margin-top:4px">เห็นและจัดการได้เฉพาะหมวดที่ติ๊ก</div></td>' +
+        '<td class="nowrap">' + fmtDate(a.created_at) + '</td>' +
+        '<td><button type="button" class="btn btn-danger btn-sm" data-rm="management" data-email="' + esc(a.email) + '">ถอดสิทธิ์</button></td></tr>';
+    }).join('') || '<tr><td colspan="4">ยังไม่มี management</td></tr>';
+    Array.prototype.forEach.call($('mgmtRows').querySelectorAll('button[data-rm]'), function (b) {
+      b.onclick = function () { removeRole('management', b.dataset.email, 'mgmtMsg'); };
+    });
+    Array.prototype.forEach.call($('mgmtRows').querySelectorAll('input[type=checkbox][data-cat]'), function (cb) {
+      cb.onchange = function () { saveMgmtCats(cb.dataset.email); };
     });
   }
 
   function loadRoles() {
     api('admin_list').then(function (res) {
-      renderTable('adminRows', 'cntAdmin', (res && res.data) || [], 'admin', 'adminMsg', 'ยังไม่มี admin');
+      renderAdminTable((res && res.data) || []);
     }).catch(function (err) { setMsg('adminMsg', errorText(err), 'error'); });
     api('management_list').then(function (res) {
-      renderTable('mgmtRows', 'cntMgmt', (res && res.data) || [], 'management', 'mgmtMsg', 'ยังไม่มี management');
+      renderMgmtTable((res && res.data) || []);
     }).catch(function (err) { setMsg('mgmtMsg', errorText(err), 'error'); });
   }
 
@@ -180,12 +205,38 @@
     if (!/^[^@\s]+@shc[.]ac[.]th$/.test(email)) { setMsg(msgId, '❌ ต้องเป็นอีเมล @shc.ac.th', 'error'); return; }
     if (/\d/.test(email.split('@')[0])) { setMsg(msgId, '❌ ไม่อนุญาตให้ใช้อีเมลที่ชื่อบัญชีมีตัวเลข', 'error'); return; }
     if (!validEmail(email)) { setMsg(msgId, '❌ อีเมลไม่ถูกต้อง', 'error'); return; }
+    var extra = {};
+    if (kind === 'management') {
+      extra.categories = Array.prototype.map.call(
+        document.querySelectorAll('#mgmtAddCats input[name="addCat"]:checked'),
+        function (cb) { return cb.value; }
+      );
+    }
     setMsg(msgId, 'กำลังให้สิทธิ์...');
-    api(action, { target_email: email }).then(function (result) {
-      if (result && result[alreadyKey]) setMsg(msgId, email + ' เป็น ' + label + ' อยู่แล้ว', '');
+    api(action, Object.assign({ target_email: email }, extra)).then(function (result) {
+      if (result && result[alreadyKey]) setMsg(msgId, email + ' เป็น ' + label + ' อยู่แล้ว (อัปเดตหมวดงานแล้ว)', 'success');
       else setMsg(msgId, 'ให้สิทธิ์ ' + label + ' แก่ ' + email + ' แล้ว', 'success');
       input.value = ''; loadRoles();
     }).catch(function (err) { setMsg(msgId, errorText(err), 'error'); });
+  }
+
+  function saveMgmtCats(email) {
+    var cats = Array.prototype.map.call(
+      $('mgmtRows').querySelectorAll('input[type=checkbox][data-email="' + CSS.escape(email) + '"]:checked'),
+      function (cb) { return cb.dataset.cat; }
+    );
+    setMsg('mgmtMsg', 'กำลังบันทึกหมวดงานของ ' + email + '...');
+    Array.prototype.forEach.call(
+      $('mgmtRows').querySelectorAll('input[type=checkbox][data-email="' + CSS.escape(email) + '"]'),
+      function (cb) { cb.disabled = true; }
+    );
+    api('management_set_categories', { target_email: email, categories: cats }).then(function (result) {
+      setMsg('mgmtMsg', 'บันทึกสิทธิ์หมวดงานของ ' + email + ' แล้ว (' + (result.categories || cats).join(', ') + ')', 'success');
+      loadRoles();
+    }).catch(function (err) {
+      setMsg('mgmtMsg', errorText(err), 'error');
+      loadRoles();
+    });
   }
 
   /* boot */

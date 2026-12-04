@@ -26,6 +26,11 @@ textarea{min-height:96px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(139,69,19,.1)}
 input[readonly]{background:#f1f5f9;color:var(--text-soft)}
 .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:16px}
+.perm-checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.perm-checks label{flex-direction:row;align-items:center;gap:6px;font-size:.85rem;font-weight:500;background:#fafafa;border:1.5px solid var(--border);border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
+.perm-checks input[type=checkbox]{width:auto;margin:0;accent-color:var(--primary)}
+.perm-checks label:has(input:checked){background:#f5ebe1;border-color:var(--primary);color:var(--text)}
+.perm-checks input:disabled{opacity:.5}
 label{display:flex;flex-direction:column;font-size:.85rem;font-weight:500;color:var(--text-soft)}
 .btn{padding:11px 22px;border:none;border-radius:var(--radius-sm);font-size:.95rem;cursor:pointer;font-weight:500;font-family:inherit;text-decoration:none;display:inline-block}
 .btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-hover));color:#fff;box-shadow:0 4px 12px rgba(139,69,19,.25)}
