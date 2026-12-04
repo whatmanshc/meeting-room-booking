@@ -21,8 +21,8 @@
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
 
-    var vw = Math.max(280, Math.min(window.innerWidth || 390, 520));
-    var vh = Math.max(400, window.innerHeight || 720);
+    var vw = Math.max(280, Math.min((window.visualViewport && window.visualViewport.width) || window.innerWidth || 390, 420));
+    var vh = Math.max(400, (window.visualViewport && window.visualViewport.height) || window.innerHeight || 720);
     var textWidth = Math.max(232, vw - 48);
 
     var box = document.createElement('div');
@@ -31,7 +31,7 @@
 
     var heading = document.createElement('h2');
     heading.textContent = 'เปิดในเบราว์เซอร์ภายนอก';
-    heading.style.cssText = 'color:#dc2626;margin:0 0 12px;font-size:20px;font-weight:700;line-height:1.4;max-width:' + textWidth + 'px;';
+    heading.style.cssText = 'color:#dc2626;-webkit-text-fill-color:#dc2626;background:none;text-shadow:none;margin:0 0 12px;font-size:20px;font-weight:700;line-height:1.4;max-width:' + textWidth + 'px;';
 
     var message = document.createElement('p');
     message.textContent = 'LINE ไม่อนุญาตให้ล็อกอิน Google ในแอป กรุณาเปิดลิงก์นี้ใน Chrome หรือ Safari แล้วเข้าสู่ระบบด้วยอีเมลโรงเรียน @shc.ac.th';
