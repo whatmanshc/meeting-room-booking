@@ -1,12 +1,6 @@
-// Session management for meeting room booking (Supabase version)
-const SUPABASE_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxrd3R1dHVtdmR6ZXN1dmVzYndoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTYwMDEsImV4cCI6MjExMTczMjAwMX0.cELDAyEkCP0wATWCLMQdzlhba-92UgoVxGZNtdgOBGE';
-
-let refreshInFlight = null;
-
-function clearMeetingSession() {
-  ['userEmail', 'userName', 'userPicture', 'googleCredential', 'supabaseAccessToken', 'supabaseRefreshToken', 'supabaseExpiresAt', 'isLoggedIn'].forEach(k => localStorage.removeItem(k));
-}
+// Session management for maintenance (Supabase version)
+const SUPABASE_URL = 'https://YOUR_PROJECT.supabase.co';
+const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
 
 async function refreshSupabaseToken() {
   const refreshToken = localStorage.getItem('supabaseRefreshToken');
@@ -21,11 +15,7 @@ async function refreshSupabaseToken() {
     body: JSON.stringify({ refresh_token: refreshToken }),
   });
 
-  if (!res.ok) {
-    const err = new Error('Token refresh failed');
-    err.status = res.status;
-    throw err;
-  }
+  if (!res.ok) throw new Error('Token refresh failed');
   const session = await res.json();
   localStorage.setItem('supabaseAccessToken', session.access_token);
   localStorage.setItem('supabaseRefreshToken', session.refresh_token);
@@ -37,18 +27,11 @@ window.getApiToken = async function() {
   const expiresAt = Number(localStorage.getItem('supabaseExpiresAt') || 0);
   const accessToken = localStorage.getItem('supabaseAccessToken');
   if (accessToken && expiresAt > Date.now() + 60000) return accessToken;
-  if (!refreshInFlight) {
-    refreshInFlight = refreshSupabaseToken().finally(() => { refreshInFlight = null; });
-  }
   try {
-    return await refreshInFlight;
+    return await refreshSupabaseToken();
   } catch (err) {
-    if (err.status === 400 || err.status === 401 || !localStorage.getItem('supabaseRefreshToken')) {
-      if (window.__lineLeaving) return;
-      clearMeetingSession();
-      window.location.replace('login.html?expired=1');
-    }
-    throw new Error('SESSION_EXPIRED');
+    // Fallback to Google ID token for Edge Function verification
+    return localStorage.getItem('googleCredential');
   }
 };
 
