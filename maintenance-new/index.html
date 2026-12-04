@@ -19,7 +19,9 @@
     <p class="subtitle">ระบบแจ้งซ่อมบำรุงออนไลน์ — โรงเรียนพระหฤทัยคอนแวนต์</p>
     <div class="user-bar">
       <span id="headerUserName"></span>
-      <a href="https://whatmanshc.github.io/meeting-room-booking/" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">← กลับ</a>
+      <a href="index.html" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">← หน้าจัดการ</a>
+      <a href="../home.html" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">หน้าหลัก</a>
+      <a id="adminConsoleLink" href="admin-console.html" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;display:none;">🔐 Admin console</a>
       <a id="adminLink" href="admin-maintenance.html" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;display:none;">🛠️ จัดการ</a>
       <button id="headerSignOut" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">ออกจากระบบ</button>
     </div>
@@ -75,13 +77,6 @@
     if (!window.__lineLeaving && (localStorage.getItem('isLoggedIn') !== 'true' || !localStorage.getItem('googleCredential'))) {
       window.location.href = 'login.html';
     }
-    if ((localStorage.getItem('userEmail') || '').toLowerCase() !== 'whatman@shc.ac.th') {
-      const al = document.getElementById('adminLink');
-      if (al) al.style.display = 'none';
-    } else {
-      const al = document.getElementById('adminLink');
-      if (al) al.style.display = 'inline-block';
-    }
   </script>
   <script>
     // Inline dropdown handler to ensure it works regardless of cache
@@ -104,6 +99,26 @@
     })();
   </script>
   <script src="session.js?v=6"></script>
+  <script>
+    (async function () {
+      try {
+        let token = null;
+        if (window.getApiToken) { try { token = await window.getApiToken(); } catch (e) {} }
+        if (!token) { token = localStorage.getItem('supabaseAccessToken'); }
+        if (!token) return;
+        const SUPABASE_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxrd3R1dHVtdmR6ZXN1dmVzYndoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTYwMDEsImV4cCI6MjExMTczMjAwMX0.cELDAyEkCP0wATWCLMQdzlhba-92UgoVxGZNtdgOBGE';
+        const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/maintenance_admin_list', { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: '{}' });
+        if (!res.ok) return;
+        const list = await res.json();
+        const isAdmin = !!(list && list.length > 0);
+        const al = document.getElementById('adminLink');
+        if (al) al.style.display = isAdmin ? 'inline-block' : 'none';
+        const acl = document.getElementById('adminConsoleLink');
+        if (acl) acl.style.display = isAdmin ? 'inline-block' : 'none';
+      } catch (e) {}
+    })();
+  </script>
   <script src="maintenance.js?v=16"></script>
 </body>
 </html>

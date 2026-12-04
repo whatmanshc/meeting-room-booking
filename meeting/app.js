@@ -27,7 +27,24 @@ const cancelEditBtn = document.getElementById('cancelEdit');
 const headerUserName = document.getElementById('headerUserName');
 if (headerUserName) headerUserName.textContent = localStorage.getItem('userName') || '';
 const adminLink = document.getElementById('adminLink');
-if (adminLink && (localStorage.getItem('userEmail') || '').toLowerCase() === 'whatman@shc.ac.th') adminLink.style.display = 'inline-block';
+const adminConsoleLink = document.getElementById('adminConsoleLink');
+(async function () {
+  try {
+    let token = null;
+    if (window.getApiToken) { try { token = await window.getApiToken(); } catch (e) {} }
+    if (!token) { token = localStorage.getItem('supabaseAccessToken'); }
+    if (!token) return;
+    const SUPABASE_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxrd3R1dHVtdmR6ZXN1dmVzYndoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTYwMDEsImV4cCI6MjExMTczMjAwMX0.cELDAyEkCP0wATWCLMQdzlhba-92UgoVxGZNtdgOBGE';
+    const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/meeting_admin_list', { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: '{}' });
+    if (!res.ok) return;
+    const list = await res.json();
+    if (list && list.length > 0) {
+      if (adminLink) adminLink.style.display = 'inline-block';
+      if (adminConsoleLink) adminConsoleLink.style.display = 'inline-block';
+    }
+  } catch (e) {}
+})();
 const bookerEmailInput = document.getElementById('bookerEmail');
 if (bookerEmailInput && localStorage.getItem('userEmail')) bookerEmailInput.value = localStorage.getItem('userEmail');
 const bookerNameInput = document.getElementById('bookerName');
