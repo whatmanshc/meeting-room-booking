@@ -7,6 +7,7 @@
   <title>Admin console — สิทธิ์ผู้ดูแล · งานซ่อมบำรุงอาคารสถานที่</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjYyIiBoZWlnaHQ9IjYyIiByeD0iMTQiIGZpbGw9IiNmNWViZTEiLz48cGF0aCBkPSJNMTEgNTZWMjZsMjEtMTIgMjEgMTJ2MzB6IiBmaWxsPSIjZmZmOGYwIiBzdHJva2U9IiM4YjQ1MTMiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik03IDI3IDMyIDEybDI1IDE1IiBmaWxsPSJub25lIiBzdHJva2U9IiM4YjQ1MTMiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cmVjdCB4PSIyNiIgeT0iNDIiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxNCIgcng9IjIiIGZpbGw9IiM4YjQ1MTMiLz48cmVjdCB4PSIxNiIgeT0iMzEiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIHJ4PSIxLjUiIGZpbGw9IiNmZmQxNjYiIHN0cm9rZT0iIzhiNDUxMyIgc3Ryb2tlLXdpZHRoPSIyIi8+PHJlY3QgeD0iNDAiIHk9IjMxIiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiByeD0iMS41IiBmaWxsPSIjZmZkMTY2IiBzdHJva2U9IiM4YjQ1MTMiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjE2IiB5PSI0NCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgcng9IjEuNSIgZmlsbD0iI2ZmZDE2NiIgc3Ryb2tlPSIjOGI0NTEzIiBzdHJva2Utd2lkdGg9IjIiLz48cmVjdCB4PSI0MCIgeT0iNDQiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIHJ4PSIxLjUiIGZpbGw9IiNmZmQxNjYiIHN0cm9rZT0iIzhiNDUxMyIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTQ2IDE4di02aDMuNXY3LjUiIGZpbGw9IiNjOThhNWIiIHN0cm9rZT0iIzhiNDUxMyIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=" />
   <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="admin-console.css?v=1" />
   <link rel="preconnect" href="https://accounts.google.com" />
   <link rel="preconnect" href="https://lkwtutumvdzesuvesbwh.supabase.co" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -46,6 +47,17 @@
     <section id="app" class="hidden">
       <p class="hint" style="margin-bottom:14px">สิทธิ์ 2 ระดับ · <strong>admin</strong> = เข้า admin console + หน้าจัดการได้ · <strong>management</strong> = เข้าได้แค่หน้าจัดการ · เฉพาะ admin เท่านั้นที่แก้ได้ · อีเมลต้องเป็น @shc.ac.th และห้ามมีตัวเลขในชื่อบัญชี · ถอด admin คนสุดท้ายไม่ได้</p>
 
+      <section class="card" id="overviewSection">
+        <div class="list-header">
+          <h2>ภาพรวม</h2>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><span>จำนวน admin</span><strong id="statAdminCount">0</strong></div>
+          <div class="stat"><span>จำนวน management</span><strong id="statMgmtCount">0</strong></div>
+          <div class="stat"><span>หมวดงานที่มีผู้ดูแล</span><strong id="statCatCount">0</strong></div>
+        </div>
+      </section>
+
       <section class="card">
         <h2>1. 🔐 admin — เข้า admin console ได้ (<span id="cntAdmin">0</span>)</h2>
         <p class="hint">ใครได้รายชื่อ = เข้า<strong>หน้า admin console</strong> นี้ + หน้าจัดการได้ + ให้/ถอดสิทธิ์ได้</p>
@@ -54,7 +66,7 @@
           <button type="submit" class="btn btn-primary">ให้สิทธิ์ admin</button>
         </form>
         <p id="adminMsg" class="status"></p>
-        <div style="overflow:auto">
+        <div class="table-wrap">
           <table><thead><tr><th>อีเมล</th><th class="nowrap">ให้สิทธิ์เมื่อ</th><th class="nowrap">จัดการ</th></tr></thead>
             <tbody id="adminRows"><tr><td colspan="3">กำลังโหลด...</td></tr></tbody></table>
         </div>
@@ -77,7 +89,8 @@
           <button type="submit" class="btn btn-primary">ให้สิทธิ์ management</button>
         </form>
         <p id="mgmtMsg" class="status"></p>
-        <div style="overflow:auto">
+        <input type="search" id="mgmtSearch" placeholder="ค้นหาอีเมล..." style="max-width:320px;margin-top:10px;" />
+        <div class="table-wrap">
           <table><thead><tr><th>อีเมล</th><th>หมวดที่เห็น</th><th class="nowrap">ให้สิทธิ์เมื่อ</th><th class="nowrap">จัดการ</th></tr></thead>
             <tbody id="mgmtRows"><tr><td colspan="4">กำลังโหลด...</td></tr></tbody></table>
         </div>
@@ -92,6 +105,6 @@
   </main>
 
   <footer><p>ข้อมูลจัดเก็บในฐานข้อมูลโรงเรียน — อนุญาตเฉพาะบัญชี @shc.ac.th</p></footer>
-  <script src="admin-console.js?v=2"></script>
+  <script src="admin-console.js?v=3"></script>
 </body>
 </html>
