@@ -105,6 +105,7 @@ function signOut() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  if (window.__lineLeaving) return;
   const isLoggedIn = localStorage.getItem('isLoggedIn');
   const hasSupabaseSession = !!localStorage.getItem('supabaseAccessToken') && !!localStorage.getItem('supabaseRefreshToken');
   if (isLoggedIn === 'true' && hasSupabaseSession) {

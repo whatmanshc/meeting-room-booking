@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="line-out.js?v=4"></script>
   <title>จัดการการจองห้องประชุม</title>
   <link rel="stylesheet" href="style.css" />
   <style>
@@ -101,10 +102,10 @@
         && !!localStorage.getItem('supabaseRefreshToken')
         && !!localStorage.getItem('supabaseAccessToken')
         && (localStorage.getItem('userEmail') || '').toLowerCase() === 'whatman@shc.ac.th';
-      if (!ok) window.location.replace('index.html');
+      if (!ok && !window.__lineLeaving) window.location.replace('index.html');
     })();
   </script>
-  <script src="session.js?v=3"></script>
+  <script src="session.js?v=4"></script>
   <script src="admin.js?v=2"></script>
 </body>
 </html>

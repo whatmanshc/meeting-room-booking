@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="line-out.js?v=4"></script>
   <link rel="preconnect" href="https://accounts.google.com" />
   <link rel="preconnect" href="https://apis.google.com" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -63,11 +64,11 @@
     if (!window.__lineLeaving && (localStorage.getItem('isLoggedIn') !== 'true' || !localStorage.getItem('googleCredential'))) {
       window.location.href = 'login.html';
     }
-    if ((localStorage.getItem('userEmail') || '').toLowerCase() !== 'whatman@shc.ac.th') {
+    if (!window.__lineLeaving && (localStorage.getItem('userEmail') || '').toLowerCase() !== 'whatman@shc.ac.th') {
       window.location.href = 'index.html';
     }
   </script>
-  <script src="session.js?v=4"></script>
+  <script src="session.js?v=5"></script>
   <script src="admin-maintenance.js?v=8"></script>
 </body>
 </html>

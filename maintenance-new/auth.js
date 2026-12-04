@@ -104,6 +104,7 @@ function signOut() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  if (window.__lineLeaving) return;
   const isLoggedIn = localStorage.getItem('isLoggedIn');
   if (isLoggedIn === 'true' && (localStorage.getItem('supabaseAccessToken') || localStorage.getItem('googleCredential'))) {
     window.location.replace('index.html');

@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="refresh" content="0; url=meeting/" />
+  <script src="line-out.js?v=4"></script>
   <title>กำลังเข้าสู่ระบบจองห้องประชุม</title>
 </head>
 <body>
   <p>กำลังเข้าสู่ระบบจองห้องประชุม… <a href="meeting/">เปิดหน้าจองห้องประชุม</a></p>
-  <script>location.replace('meeting/');</script>
+  <script>if (!window.__lineLeaving) location.replace('meeting/');</script>
 </body>
 </html>

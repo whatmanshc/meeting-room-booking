@@ -74,7 +74,7 @@
     refreshPromise = requestSilentToken().catch(function (err) {
       if (idTokenStillValid()) return localStorage.getItem(ID_KEY);
       clearSession();
-      if (location.pathname.indexOf('login.html') < 0) location.href = 'login.html';
+      if (!window.__lineLeaving && location.pathname.indexOf('login.html') < 0) location.href = 'login.html';
       throw err;
     }).then(function (value) {
       refreshPromise = null;
