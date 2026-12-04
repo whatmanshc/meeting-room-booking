@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -8,20 +8,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="preconnect" href="https://accounts.google.com" />
   <link rel="preconnect" href="https://lkwtutumvdzesuvesbwh.supabase.co" />
-  <script src="line-out.js?v=3"></script>
+  <script src="line-out.js?v=4"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <title>à¹€à¸‚à¹‰à¸²à¸ªà¸¹à¹ˆà¸£à¸°à¸šà¸š - à¸£à¸°à¸šà¸šà¸ˆà¸­à¸‡à¸«à¹‰à¸­à¸‡à¸›à¸£à¸°à¸Šà¸¸à¸¡</title>
+  <title>เข้าสู่ระบบ - ระบบจองห้องประชุม</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="login-container">
-    <div class="header-logo"><img src="logo_small.png" alt="à¹‚à¸¥à¹‚à¸à¹‰à¹‚à¸£à¸‡à¹€à¸£à¸µà¸¢à¸™" /></div>
-    <h1>ðŸ“… à¸£à¸°à¸šà¸šà¸ˆà¸­à¸‡à¸«à¹‰à¸­à¸‡à¸›à¸£à¸°à¸Šà¸¸à¸¡</h1>
-    <p class="subtitle">à¹‚à¸£à¸‡à¹€à¸£à¸µà¸¢à¸™à¸žà¸£à¸°à¸«à¸¤à¸—à¸±à¸¢à¸„à¸­à¸™à¹à¸§à¸™à¸•à¹Œ</p>
+    <div class="header-logo"><img src="logo_small.png" alt="โลโก้โรงเรียน" /></div>
+    <h1>📅 ระบบจองห้องประชุม</h1>
+    <p class="subtitle">โรงเรียนพระหฤทัยคอนแวนต์</p>
 
     <div id="loginSection">
-      <h2>à¹€à¸‚à¹‰à¸²à¸ªà¸¹à¹ˆà¸£à¸°à¸šà¸š</h2>
-      <p class="hint">à¸à¸£à¸¸à¸“à¸²à¹€à¸‚à¹‰à¸²à¸ªà¸¹à¹ˆà¸£à¸°à¸šà¸šà¸”à¹‰à¸§à¸¢à¸šà¸±à¸à¸Šà¸µ Google @shc.ac.th à¹€à¸—à¹ˆà¸²à¸™à¸±à¹‰à¸™</p>
+      <h2>เข้าสู่ระบบ</h2>
+      <p class="hint">กรุณาเข้าสู่ระบบด้วยบัญชี Google @shc.ac.th เท่านั้น</p>
       <div id="g_id_onload"
            data-client_id="1083917668843-6mbdkj7h7qs38h1mur3vbh3fbde2jh0t.apps.googleusercontent.com"
            data-callback="handleCredentialResponse"
@@ -39,16 +39,16 @@
       <p id="loginMsg" class="status"></p>
       <script>
         if (new URLSearchParams(location.search).get('expired') === '1') {
-          document.getElementById('loginMsg').textContent = 'à¹€à¸‹à¸ªà¸Šà¸±à¸™à¹€à¸”à¸´à¸¡à¸«à¸¡à¸”à¸­à¸²à¸¢à¸¸ à¸à¸£à¸¸à¸“à¸²à¹€à¸‚à¹‰à¸²à¸ªà¸¹à¹ˆà¸£à¸°à¸šà¸šà¹ƒà¸«à¸¡à¹ˆ';
+          document.getElementById('loginMsg').textContent = 'เซสชันเดิมหมดอายุ กรุณาเข้าสู่ระบบใหม่';
           document.getElementById('loginMsg').className = 'status error';
         }
       </script>
     </div>
 
     <div id="userInfo" style="display:none;">
-      <p>à¹€à¸‚à¹‰à¸²à¸ªà¸¹à¹ˆà¸£à¸°à¸šà¸šà¹à¸¥à¹‰à¸§: <strong id="userName"></strong></p>
+      <p>เข้าสู่ระบบแล้ว: <strong id="userName"></strong></p>
       <p id="userEmail" class="meta"></p>
-      <button id="signOutBtn" class="btn btn-secondary">à¸­à¸­à¸à¸ˆà¸²à¸à¸£à¸°à¸šà¸š</button>
+      <button id="signOutBtn" class="btn btn-secondary">ออกจากระบบ</button>
     </div>
   </div>
 
@@ -58,6 +58,6 @@
     }
   </script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="auth.js?v=5"></script>
+  <script src="auth.js?v=6"></script>
 </body>
 </html>
