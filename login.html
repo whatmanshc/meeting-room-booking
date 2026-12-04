@@ -6,140 +6,58 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#070b16" />
-  <title>เข้าสู่ระบบ · EMC โรงเรียนพระหฤทัยคอนแวนต์</title>
-  <link rel="icon" type="image/png" href="favicon.png" />
-  <link rel="apple-touch-icon" href="favicon.png" />
   <link rel="preconnect" href="https://accounts.google.com" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #070b16;
-      --ink: #f5f3ff;
-      --muted: #b3bed8;
-      --line: rgba(255,255,255,.11);
-      --card: rgba(148,178,235,.06);
-      --violet: #2f6bff;
-      --cyan: #21d4ee;
-      --pink: #4f9cff;
-      --grad: linear-gradient(100deg, var(--violet), var(--cyan) 55%, var(--pink));
-      --radius: 22px;
-      --font-thai: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, -apple-system, "Segoe UI", sans-serif;
-      --font-num: "Space Grotesk", var(--font-thai);
-      --ease: cubic-bezier(.22,1,.36,1);
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100vh;
-      background: var(--bg); color: var(--ink);
-      font-family: var(--font-thai); font-size: 16px; line-height: 1.7;
-      display: grid; place-items: center; padding: 32px 20px;
-      overflow-x: hidden; position: relative;
-      -webkit-font-smoothing: antialiased;
-    }
-    .aurora { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
-    .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .5; }
-    .b1 { width: 56vw; height: 56vw; left: -14vw; top: -22vw; background: radial-gradient(circle, #123a8a, transparent 65%); }
-    .b2 { width: 48vw; height: 48vw; right: -12vw; top: -8vw; background: radial-gradient(circle, #0e9cc0, transparent 65%); }
-    .b3 { width: 40vw; height: 40vw; left: 38vw; bottom: -24vw; background: radial-gradient(circle, #0c2f6b, transparent 65%); opacity: .32; }
-    .grid-lines {
-      position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .75;
-      background-image:
-        linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
-      background-size: 74px 74px;
-      -webkit-mask-image: radial-gradient(circle at 50% 0%, #000 0%, transparent 72%);
-      mask-image: radial-gradient(circle at 50% 0%, #000 0%, transparent 72%);
-    }
-    .login-shell { width: min(100%, 460px); position: relative; z-index: 1; }
-    .brand-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 26px; }
-    .brand-icon { width: 56px; height: 56px; border-radius: 16px; box-shadow: 0 8px 26px rgba(47,107,255,.45); }
-    .brand-kicker { font-family: var(--font-num); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
-    .brand-name { font-size: 14px; color: var(--ink); margin-top: 2px; }
-    .card {
-      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 34px 32px; position: relative; overflow: hidden;
-      -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
-      box-shadow: 0 30px 80px rgba(0,0,0,.35);
-    }
-    .card::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--grad); opacity: .85; }
-    .kicker { display: inline-block; font-family: var(--font-num); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--cyan); margin-bottom: 10px; }
-    h1 { margin: 0; font-size: clamp(26px, 4vw, 32px); letter-spacing: -.02em; font-weight: 600; line-height: 1.25; }
-    .subtitle { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
-    .hint { margin: 20px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.7; }
-    .g_id_signin { display: flex; justify-content: center; margin: 22px 0 0; }
-    #loginMsg { margin-top: 16px; font-size: 13.5px; min-height: 20px; }
-    .status.error { color: #ff8a9a; }
-    .status.success { color: #7ef0c8; }
-    .footnote { margin: 18px 0 0; color: rgba(179,190,216,.72); font-size: 12px; line-height: 1.7; border-top: 1px solid var(--line); padding-top: 16px; }
-    .btn { font: inherit; cursor: pointer; border-radius: 999px; padding: 11px 20px; border: 1px solid var(--line); transition: transform .25s var(--ease), background .25s; }
-    .btn-ghost { background: rgba(255,255,255,.05); color: var(--ink); }
-    .btn-ghost:hover { background: rgba(255,255,255,.1); transform: translateY(-1px); }
-    .signed-label { font-family: var(--font-num); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
-    .signed-name { font-size: 20px; font-weight: 600; margin: 10px 0 2px; }
-    .meta { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
-    .site-foot { text-align: center; color: rgba(179,190,216,.55); font-size: 12px; margin: 18px 0 0; }
-    @media (max-width: 480px) { .card { padding: 28px 22px; } }
-  </style>
+  <link rel="preconnect" href="https://lkwtutumvdzesuvesbwh.supabase.co" />
+  <script src="line-out.js?v=3"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <title>à¹€à¸‚à¹‰à¸²à¸ªà¸¹à¹ˆà¸£à¸°à¸šà¸š - à¸£à¸°à¸šà¸šà¸ˆà¸­à¸‡à¸«à¹‰à¸­à¸‡à¸›à¸£à¸°à¸Šà¸¸à¸¡</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="aurora" aria-hidden="true">
-    <span class="blob b1"></span>
-    <span class="blob b2"></span>
-    <span class="blob b3"></span>
-  </div>
-  <div class="grid-lines" aria-hidden="true"></div>
+  <div class="login-container">
+    <div class="header-logo"><img src="logo_small.png" alt="à¹‚à¸¥à¹‚à¸à¹‰à¹‚à¸£à¸‡à¹€à¸£à¸µà¸¢à¸™" /></div>
+    <h1>ðŸ“… à¸£à¸°à¸šà¸šà¸ˆà¸­à¸‡à¸«à¹‰à¸­à¸‡à¸›à¸£à¸°à¸Šà¸¸à¸¡</h1>
+    <p class="subtitle">à¹‚à¸£à¸‡à¹€à¸£à¸µà¸¢à¸™à¸žà¸£à¸°à¸«à¸¤à¸—à¸±à¸¢à¸„à¸­à¸™à¹à¸§à¸™à¸•à¹Œ</p>
 
-  <main class="login-shell">
-    <div class="brand-row">
-      <img src="favicon.png" alt="EMC" class="brand-icon" />
-      <div>
-        <div class="brand-kicker">EMC · ฝ่ายโสตทัศนูปกรณ์</div>
-        <div class="brand-name">โรงเรียนพระหฤทัยคอนแวนต์</div>
+    <div id="loginSection">
+      <h2>à¹€à¸‚à¹‰à¸²à¸ªà¸¹à¹ˆà¸£à¸°à¸šà¸š</h2>
+      <p class="hint">à¸à¸£à¸¸à¸“à¸²à¹€à¸‚à¹‰à¸²à¸ªà¸¹à¹ˆà¸£à¸°à¸šà¸šà¸”à¹‰à¸§à¸¢à¸šà¸±à¸à¸Šà¸µ Google @shc.ac.th à¹€à¸—à¹ˆà¸²à¸™à¸±à¹‰à¸™</p>
+      <div id="g_id_onload"
+           data-client_id="1083917668843-6mbdkj7h7qs38h1mur3vbh3fbde2jh0t.apps.googleusercontent.com"
+           data-callback="handleCredentialResponse"
+           data-auto_prompt="false"
+           data-hd="shc.ac.th">
       </div>
+      <div class="g_id_signin"
+           data-type="standard"
+           data-size="large"
+           data-theme="outline"
+           data-text="signin_with"
+           data-shape="rectangular"
+           data-logo_alignment="left">
+      </div>
+      <p id="loginMsg" class="status"></p>
+      <script>
+        if (new URLSearchParams(location.search).get('expired') === '1') {
+          document.getElementById('loginMsg').textContent = 'à¹€à¸‹à¸ªà¸Šà¸±à¸™à¹€à¸”à¸´à¸¡à¸«à¸¡à¸”à¸­à¸²à¸¢à¸¸ à¸à¸£à¸¸à¸“à¸²à¹€à¸‚à¹‰à¸²à¸ªà¸¹à¹ˆà¸£à¸°à¸šà¸šà¹ƒà¸«à¸¡à¹ˆ';
+          document.getElementById('loginMsg').className = 'status error';
+        }
+      </script>
     </div>
 
-    <section class="card">
-      <div id="loginSection">
-        <span class="kicker">Sign in</span>
-        <h1>เข้าสู่ระบบ</h1>
-        <p class="subtitle">ระบบจองห้องประชุมและแจ้งซ่อมบำรุง</p>
-        <p class="hint">ใช้บัญชี Google <strong>@shc.ac.th</strong> เท่านั้น</p>
+    <div id="userInfo" style="display:none;">
+      <p>à¹€à¸‚à¹‰à¸²à¸ªà¸¹à¹ˆà¸£à¸°à¸šà¸šà¹à¸¥à¹‰à¸§: <strong id="userName"></strong></p>
+      <p id="userEmail" class="meta"></p>
+      <button id="signOutBtn" class="btn btn-secondary">à¸­à¸­à¸à¸ˆà¸²à¸à¸£à¸°à¸šà¸š</button>
+    </div>
+  </div>
 
-        <div id="g_id_onload"
-             data-client_id="1083917668843-6mbdkj7h7qs38h1mur3vbh3fbde2jh0t.apps.googleusercontent.com"
-             data-callback="handleCredentialResponse"
-             data-auto_prompt="false"
-             data-hd="shc.ac.th">
-        </div>
-        <div class="g_id_signin"
-             data-type="standard"
-             data-size="large"
-             data-theme="filled_blue"
-             data-text="signin_with"
-             data-shape="pill"
-             data-logo_alignment="left"
-             data-width="320">
-        </div>
-
-        <p id="loginMsg" class="status"></p>
-        <p class="footnote">เข้าด้วยบัญชีโรงเรียนเท่านั้น · ข้อมูลได้รับการป้องกันด้วยสิทธิ์รายบุคคล</p>
-      </div>
-
-      <div id="userInfo" style="display:none;">
-        <span class="signed-label">Signed in</span>
-        <p class="signed-name" id="userName"></p>
-        <p class="meta" id="userEmail"></p>
-        <button id="signOutBtn" class="btn btn-ghost">ออกจากระบบ</button>
-      </div>
-    </section>
-
-    <p class="site-foot">© 2026 EMC · โรงเรียนพระหฤทัยคอนแวนต์</p>
-  </main>
-
+  <script>
+    if (window.__lineLeaving) {
+      // In LINE webview - show fallback, don't run auth logic
+    }
+  </script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="auth.js?v=4"></script>
+  <script src="auth.js?v=5"></script>
 </body>
 </html>
