@@ -3,11 +3,110 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="refresh" content="0; url=meeting/" />
-  <title>ย้ายไปหน้าจัดการใหม่</title>
+  <script src="line-out.js?v=3"></script>
+  <title>à¸ˆà¸±à¸”à¸à¸²à¸£à¸à¸²à¸£à¸ˆà¸­à¸‡à¸«à¹‰à¸­à¸‡à¸›à¸£à¸°à¸Šà¸¸à¸¡</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:18px; }
+    .stat { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px; }
+    .stat strong { display:block; font-size:1.6rem; color:var(--primary); }
+    .filters { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+    .filters input, .filters select { min-width:150px; }
+    .admin-table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    .admin-table th, .admin-table td { border-bottom:1px solid var(--border); padding:9px 7px; text-align:left; vertical-align:top; }
+    .admin-table th { background:var(--primary-soft); white-space:nowrap; }
+    .admin-table td small { color:var(--muted); display:block; }
+    .admin-actions { display:flex; gap:6px; flex-wrap:wrap; }
+    .edit-panel { display:none; margin-bottom:18px; }
+    .edit-panel.open { display:block; }
+    .edit-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+    .edit-grid label { display:flex; flex-direction:column; gap:4px; font-size:.85rem; }
+    .edit-grid input, .edit-grid select { width:100%; }
+    .edit-grid .wide { grid-column:1/-1; }
+    @media (max-width:700px) { .admin-table { display:block; overflow-x:auto; } }
+  </style>
 </head>
 <body>
-  <p>หน้าจัดการการจองย้ายไปอยู่ในระบบใหม่แล้ว <a href="meeting/">เปิดระบบจองห้องประชุม</a></p>
-  <script>location.replace('meeting/');</script>
+  <header>
+    <div class="header-logo"><img src="logo_small.png" alt="à¹‚à¸¥à¹‚à¸à¹‰à¹‚à¸£à¸‡à¹€à¸£à¸µà¸¢à¸™" /></div>
+    <h1>ðŸ› ï¸ à¸ˆà¸±à¸”à¸à¸²à¸£à¸à¸²à¸£à¸ˆà¸­à¸‡à¸«à¹‰à¸­à¸‡à¸›à¸£à¸°à¸Šà¸¸à¸¡</h1>
+    <p class="subtitle">à¸ªà¸³à¸«à¸£à¸±à¸šà¸œà¸¹à¹‰à¸”à¸¹à¹à¸¥à¸£à¸°à¸šà¸š â€” à¹‚à¸£à¸‡à¹€à¸£à¸µà¸¢à¸™à¸žà¸£à¸°à¸«à¸¤à¸—à¸±à¸¢à¸„à¸­à¸™à¹à¸§à¸™à¸•à¹Œ</p>
+    <div class="user-bar">
+      <span id="headerUserName"></span>
+      <a href="index.html" class="btn btn-secondary" style="padding:6px 12px;font-size:.85rem;">â† à¸«à¸™à¹‰à¸²à¸ˆà¸­à¸‡</a>
+      <a href="../home.html" class="btn btn-secondary" style="padding:6px 12px;font-size:.85rem;">à¸«à¸™à¹‰à¸²à¸«à¸¥à¸±à¸</a>
+      <button id="headerSignOut" class="btn btn-secondary" style="padding:6px 12px;font-size:.85rem;">à¸­à¸­à¸à¸ˆà¸²à¸à¸£à¸°à¸šà¸š</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="connStatus" class="status" role="status" aria-live="polite">à¸à¸³à¸¥à¸±à¸‡à¹€à¸Šà¸·à¹ˆà¸­à¸¡à¸•à¹ˆà¸­à¸à¸²à¸™à¸‚à¹‰à¸­à¸¡à¸¹à¸¥...</p>
+    <div id="adminNotice" class="status" role="status" aria-live="polite"></div>
+
+    <section class="card">
+      <div class="list-header">
+        <h2>à¸ à¸²à¸žà¸£à¸§à¸¡</h2>
+        <button id="refreshBtn" class="btn btn-secondary">ðŸ”„ à¸£à¸µà¹€à¸Ÿà¸£à¸Š</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat"><span>à¸£à¸²à¸¢à¸à¸²à¸£à¸—à¸µà¹ˆà¹ƒà¸Šà¹‰à¸‡à¸²à¸™</span><strong id="statTotal">0</strong></div>
+        <div class="stat"><span>à¸£à¸²à¸¢à¸à¸²à¸£à¸§à¸±à¸™à¸™à¸µà¹‰</span><strong id="statToday">0</strong></div>
+        <div class="stat"><span>à¸„à¸´à¸§à¸ªà¸³à¸£à¸­à¸‡à¸„à¹‰à¸²à¸‡</span><strong id="statPending">0</strong></div>
+        <div class="stat"><span>à¸ªà¸³à¸£à¸­à¸‡à¸¥à¹‰à¸¡à¹€à¸«à¸¥à¸§</span><strong id="statDead">0</strong></div>
+      </div>
+      <div class="filters">
+        <input id="searchInput" type="search" placeholder="à¸„à¹‰à¸™à¸«à¸²à¸Šà¸·à¹ˆà¸­/à¸­à¸µà¹€à¸¡à¸¥/à¸«à¹‰à¸­à¸‡/à¸§à¸±à¸•à¸–à¸¸à¸›à¸£à¸°à¸ªà¸‡à¸„à¹Œ" />
+        <input id="dateFilter" type="date" />
+        <select id="roomFilter"><option value="">à¸—à¸¸à¸à¸«à¹‰à¸­à¸‡</option></select>
+        <button id="clearFilter" class="btn btn-secondary">à¸¥à¹‰à¸²à¸‡à¸•à¸±à¸§à¸à¸£à¸­à¸‡</button>
+      </div>
+    </section>
+
+    <section id="editPanel" class="card edit-panel">
+      <div class="list-header">
+        <h2>à¹à¸à¹‰à¹„à¸‚à¸£à¸²à¸¢à¸à¸²à¸£</h2>
+        <button id="cancelEdit" class="btn btn-secondary">à¸¢à¸à¹€à¸¥à¸´à¸</button>
+      </div>
+      <form id="editForm">
+        <input type="hidden" id="editId" />
+        <input type="hidden" id="editVersion" />
+        <div class="edit-grid">
+          <label>à¸Šà¸·à¹ˆà¸­à¸œà¸¹à¹‰à¸ˆà¸­à¸‡<input id="editBookerName" required /></label>
+          <label>à¸­à¸µà¹€à¸¡à¸¥<input id="editEmail" disabled /></label>
+          <label>à¹€à¸šà¸­à¸£à¹Œà¹‚à¸—à¸£<input id="editPhone" /></label>
+          <label>à¸«à¹‰à¸­à¸‡à¸›à¸£à¸°à¸Šà¸¸à¸¡<select id="editRoom" required></select></label>
+          <label>à¸§à¸±à¸™à¸—à¸µà¹ˆ<input id="editDate" type="date" required /></label>
+          <label>à¹€à¸§à¸¥à¸²à¹€à¸£à¸´à¹ˆà¸¡<input id="editStart" type="time" required /></label>
+          <label>à¹€à¸§à¸¥à¸²à¸ªà¸´à¹‰à¸™à¸ªà¸¸à¸”<input id="editEnd" type="time" required /></label>
+          <label>à¸ˆà¸³à¸™à¸§à¸™à¸œà¸¹à¹‰à¹€à¸‚à¹‰à¸²à¸›à¸£à¸°à¸Šà¸¸à¸¡<input id="editAttendees" type="number" min="1" required /></label>
+          <label>à¸à¸¥à¸¸à¹ˆà¸¡à¹€à¸›à¹‰à¸²à¸«à¸¡à¸²à¸¢<input id="editTargetGroup" required /></label>
+          <label class="wide">à¸£à¸²à¸¢à¸à¸²à¸£à¸­à¸¸à¸›à¸à¸£à¸“à¹Œ<textarea id="editEquipment" rows="2"></textarea></label>
+          <label class="wide">à¸§à¸±à¸•à¸–à¸¸à¸›à¸£à¸°à¸ªà¸‡à¸„à¹Œ<textarea id="editPurpose" rows="3" required></textarea></label>
+        </div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary">à¸šà¸±à¸™à¸—à¸¶à¸à¸à¸²à¸£à¹à¸à¹‰à¹„à¸‚</button></div>
+        <p id="editMsg" class="status"></p>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="list-header"><h2>à¸£à¸²à¸¢à¸à¸²à¸£à¸ˆà¸­à¸‡à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”</h2></div>
+      <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>à¸§à¸±à¸™/à¹€à¸§à¸¥à¸²</th><th>à¸«à¹‰à¸­à¸‡</th><th>à¸œà¸¹à¹‰à¸ˆà¸­à¸‡</th><th>à¸£à¸²à¸¢à¸¥à¸°à¹€à¸­à¸µà¸¢à¸”</th><th>à¸ˆà¸±à¸”à¸à¸²à¸£</th></tr></thead><tbody id="adminRows"><tr><td colspan="5">à¸à¸³à¸¥à¸±à¸‡à¹‚à¸«à¸¥à¸”...</td></tr></tbody></table></div>
+    </section>
+  </main>
+
+  <footer><p>à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸«à¸¥à¸±à¸ Supabase â€¢ à¹€à¸‰à¸žà¸²à¸°à¸œà¸¹à¹‰à¸”à¸¹à¹à¸¥à¸£à¸°à¸šà¸š</p></footer>
+
+  <script>
+    (function () {
+      if (window.__lineLeaving) return;
+      const ok = localStorage.getItem('isLoggedIn') === 'true'
+        && !!localStorage.getItem('supabaseRefreshToken')
+        && !!localStorage.getItem('supabaseAccessToken')
+        && (localStorage.getItem('userEmail') || '').toLowerCase() === 'whatman@shc.ac.th';
+      if (!ok) window.location.replace('index.html');
+    })();
+  </script>
+  <script src="session.js?v=3"></script>
+  <script src="admin.js?v=2"></script>
 </body>
 </html>
