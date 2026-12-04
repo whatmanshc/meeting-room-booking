@@ -1,5 +1,5 @@
 const API_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co/functions/v1/meeting-api';
-const ROOMS = ['à¸«à¸­à¸›à¸£à¸°à¸Šà¸¸à¸¡ 1', 'à¸«à¸­à¸›à¸£à¸°à¸Šà¸¸à¸¡ 2', 'à¸«à¸­à¸›à¸£à¸°à¸Šà¸¸à¸¡ 3', 'à¸«à¸­à¸›à¸£à¸°à¸Šà¸¸à¸¡ SacredHeartAuditorium', 'à¸«à¸­à¸›à¸£à¸°à¸Šà¸¸à¸¡à¸­à¸·à¹ˆà¸™à¹†'];
+const ROOMS = ['หอประชุม 1', 'หอประชุม 2', 'หอประชุม 3', 'หอประชุม SacredHeartAuditorium', 'หอประชุมอื่นๆ'];
 let bookings = [];
 let stats = { pending: 0, processing: 0, dead: 0, done: 0 };
 
@@ -68,12 +68,12 @@ async function api(action, payload) {
 function populateRoomFilter() {
   const current = roomFilter.value;
   const rooms = [...new Set([...ROOMS, ...bookings.map(b => field(b, 'room')).filter(Boolean)])];
-  roomFilter.innerHTML = '<option value="">à¸—à¸¸à¸à¸«à¹‰à¸­à¸‡</option>' + rooms.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+  roomFilter.innerHTML = '<option value="">ทุกห้อง</option>' + rooms.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
   roomFilter.value = current;
 }
 
 async function loadAll() {
-  connStatus.textContent = 'à¸à¸³à¸¥à¸±à¸‡à¹€à¸Šà¸·à¹ˆà¸­à¸¡à¸•à¹ˆà¸­à¸à¸²à¸™à¸‚à¹‰à¸­à¸¡à¸¹à¸¥...';
+  connStatus.textContent = 'กำลังเชื่อมต่อฐานข้อมูล...';
   connStatus.className = 'status';
   adminNotice.textContent = '';
   adminNotice.className = 'status';
@@ -82,20 +82,20 @@ async function loadAll() {
     bookings = Array.isArray(data) ? data : [];
     populateRoomFilter();
     render();
-    connStatus.textContent = 'à¹€à¸Šà¸·à¹ˆà¸­à¸¡à¸•à¹ˆà¸­à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹à¸¥à¹‰à¸§';
+    connStatus.textContent = 'เชื่อมต่อข้อมูลแล้ว';
     connStatus.className = 'status success';
     try {
       const nextStats = await api('outbox_stats', {});
       stats = nextStats || stats;
       renderStats();
     } catch (err) {
-      adminNotice.textContent = 'à¸­à¹ˆà¸²à¸™à¸ªà¸–à¸²à¸™à¸°à¸„à¸´à¸§à¸ªà¸³à¸£à¸­à¸‡à¹„à¸¡à¹ˆà¹„à¸”à¹‰: ' + err.message;
+      adminNotice.textContent = 'อ่านสถานะคิวสำรองไม่ได้: ' + err.message;
       adminNotice.className = 'status error';
     }
   } catch (err) {
-    connStatus.textContent = 'à¹€à¸Šà¸·à¹ˆà¸­à¸¡à¸•à¹ˆà¸­à¹„à¸¡à¹ˆà¹„à¸”à¹‰: ' + err.message;
+    connStatus.textContent = 'เชื่อมต่อไม่ได้: ' + err.message;
     connStatus.className = 'status error';
-    adminRows.innerHTML = '<tr><td colspan="5">à¹‚à¸«à¸¥à¸”à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ à¸à¸£à¸¸à¸“à¸²à¸à¸”à¸£à¸µà¹€à¸Ÿà¸£à¸Š</td></tr>';
+    adminRows.innerHTML = '<tr><td colspan="5">โหลดข้อมูลไม่สำเร็จ กรุณากดรีเฟรช</td></tr>';
   }
 }
 
@@ -127,7 +127,7 @@ function render() {
     return ak.localeCompare(bk);
   });
   if (!rows.length) {
-    adminRows.innerHTML = '<tr><td colspan="5">à¹„à¸¡à¹ˆà¸žà¸šà¸£à¸²à¸¢à¸à¸²à¸£à¸•à¸²à¸¡à¸•à¸±à¸§à¸à¸£à¸­à¸‡</td></tr>';
+    adminRows.innerHTML = '<tr><td colspan="5">ไม่พบรายการตามตัวกรอง</td></tr>';
     return;
   }
   adminRows.innerHTML = rows.map(b => {
@@ -136,13 +136,13 @@ function render() {
     const start = timeLabel(field(b, 'start_time'));
     const end = timeLabel(field(b, 'end_time'));
     return `<tr>
-      <td><strong>${escapeHtml(date)}</strong><small>${escapeHtml(start)}â€“${escapeHtml(end)}</small></td>
+      <td><strong>${escapeHtml(date)}</strong><small>${escapeHtml(start)}–${escapeHtml(end)}</small></td>
       <td>${escapeHtml(field(b, 'room'))}</td>
       <td><strong>${escapeHtml(field(b, 'booker_name'))}</strong><small>${escapeHtml(field(b, 'email'))}</small><small>${escapeHtml(field(b, 'phone') || '-')}</small></td>
       <td>${escapeHtml(field(b, 'target_group'))}<small>${escapeHtml(field(b, 'equipment') || '-')}</small><small>${escapeHtml(field(b, 'purpose'))}</small></td>
       <td><div class="admin-actions">
-        <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="${escapeHtml(id)}">à¹à¸à¹‰à¹„à¸‚</button>
-        <button type="button" class="btn btn-danger btn-sm" data-action="delete" data-id="${escapeHtml(id)}">à¸¥à¸š</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="${escapeHtml(id)}">แก้ไข</button>
+        <button type="button" class="btn btn-danger btn-sm" data-action="delete" data-id="${escapeHtml(id)}">ลบ</button>
       </div></td>
     </tr>`;
   }).join('');
@@ -190,11 +190,11 @@ editForm.addEventListener('submit', async (event) => {
   const start = $('editStart').value;
   const end = $('editEnd').value;
   if (!start || !end || start >= end) {
-    $('editMsg').textContent = 'à¹€à¸§à¸¥à¸²à¹€à¸£à¸´à¹ˆà¸¡à¸•à¹‰à¸­à¸‡à¸™à¹‰à¸­à¸¢à¸à¸§à¹ˆà¸²à¹€à¸§à¸¥à¸²à¸ªà¸´à¹‰à¸™à¸ªà¸¸à¸”';
+    $('editMsg').textContent = 'เวลาเริ่มต้องน้อยกว่าเวลาสิ้นสุด';
     $('editMsg').className = 'status error';
     return;
   }
-  $('editMsg').textContent = 'à¸à¸³à¸¥à¸±à¸‡à¸šà¸±à¸™à¸—à¸¶à¸...';
+  $('editMsg').textContent = 'กำลังบันทึก...';
   $('editMsg').className = 'status';
   try {
     await api('update', {
@@ -215,31 +215,31 @@ editForm.addEventListener('submit', async (event) => {
     });
     closeEdit();
     await loadAll();
-    adminNotice.textContent = 'à¸šà¸±à¸™à¸—à¸¶à¸à¸à¸²à¸£à¹à¸à¹‰à¹„à¸‚à¹à¸¥à¹‰à¸§';
+    adminNotice.textContent = 'บันทึกการแก้ไขแล้ว';
     adminNotice.className = 'status success';
   } catch (err) {
     $('editMsg').textContent = err.code === 'VERSION_CONFLICT'
-      ? 'à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸–à¸¹à¸à¹à¸à¹‰à¹„à¸‚à¹‚à¸”à¸¢à¸œà¸¹à¹‰à¹ƒà¸Šà¹‰à¸­à¸·à¹ˆà¸™ à¸à¸£à¸¸à¸“à¸²à¸£à¸µà¹€à¸Ÿà¸£à¸Šà¹à¸¥à¹‰à¸§à¸¥à¸­à¸‡à¹ƒà¸«à¸¡à¹ˆ'
-      : 'à¸šà¸±à¸™à¸—à¸¶à¸à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ: ' + err.message;
+      ? 'ข้อมูลถูกแก้ไขโดยผู้ใช้อื่น กรุณารีเฟรชแล้วลองใหม่'
+      : 'บันทึกไม่สำเร็จ: ' + err.message;
     $('editMsg').className = 'status error';
   }
 });
 
 async function deleteRow(row) {
   const id = field(row, 'booking_id');
-  const label = `${field(row, 'booker_name')} â€” ${displayDate(field(row, 'date'))} ${timeLabel(field(row, 'start_time'))}â€“${timeLabel(field(row, 'end_time'))}`;
-  if (!window.confirm(`à¸•à¹‰à¸­à¸‡à¸à¸²à¸£à¸¥à¸šà¸£à¸²à¸¢à¸à¸²à¸£à¸™à¸µà¹‰à¸«à¸£à¸·à¸­à¹„à¸¡à¹ˆ?\n${label}`)) return;
-  adminNotice.textContent = 'à¸à¸³à¸¥à¸±à¸‡à¸¥à¸š...';
+  const label = `${field(row, 'booker_name')} — ${displayDate(field(row, 'date'))} ${timeLabel(field(row, 'start_time'))}–${timeLabel(field(row, 'end_time'))}`;
+  if (!window.confirm(`ต้องการลบรายการนี้หรือไม่?\n${label}`)) return;
+  adminNotice.textContent = 'กำลังลบ...';
   adminNotice.className = 'status';
   try {
     await api('delete', { id, expected_version: Number(field(row, 'version')) });
     await loadAll();
-    adminNotice.textContent = 'à¸¥à¸šà¸£à¸²à¸¢à¸à¸²à¸£à¹à¸¥à¹‰à¸§';
+    adminNotice.textContent = 'ลบรายการแล้ว';
     adminNotice.className = 'status success';
   } catch (err) {
     adminNotice.textContent = err.code === 'VERSION_CONFLICT'
-      ? 'à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸–à¸¹à¸à¹à¸à¹‰à¹„à¸‚à¹à¸¥à¹‰à¸§ à¸à¸£à¸¸à¸“à¸²à¸£à¸µà¹€à¸Ÿà¸£à¸Š'
-      : 'à¸¥à¸šà¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ: ' + err.message;
+      ? 'ข้อมูลถูกแก้ไขแล้ว กรุณารีเฟรช'
+      : 'ลบไม่สำเร็จ: ' + err.message;
     adminNotice.className = 'status error';
   }
 }
