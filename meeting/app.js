@@ -1,5 +1,5 @@
-﻿const API_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co/functions/v1/meeting-api';
-const ROOMS = ['หอประชุม 1', 'หอประชุม 2', 'หอประชุม 3', 'หอประชุม SacredHeartAuditorium', 'หอประชุมอื่นๆ'];
+const API_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co/functions/v1/meeting-api';
+const ROOMS = ['à¸«à¸­à¸›à¸£à¸°à¸Šà¸¸à¸¡ 1', 'à¸«à¸­à¸›à¸£à¸°à¸Šà¸¸à¸¡ 2', 'à¸«à¸­à¸›à¸£à¸°à¸Šà¸¸à¸¡ 3', 'à¸«à¸­à¸›à¸£à¸°à¸Šà¸¸à¸¡ SacredHeartAuditorium', 'à¸«à¸­à¸›à¸£à¸°à¸Šà¸¸à¸¡à¸­à¸·à¹ˆà¸™à¹†'];
 let bookings = [];
 let canEdit = false;
 let editingRow = null;
@@ -33,6 +33,7 @@ if (bookerEmailInput && localStorage.getItem('userEmail')) bookerEmailInput.valu
 const bookerNameInput = document.getElementById('bookerName');
 if (bookerNameInput && localStorage.getItem('userName')) bookerNameInput.value = localStorage.getItem('userName');
 document.getElementById('headerSignOut')?.addEventListener('click', () => {
+  if (window.__lineLeaving) return;
   ['userEmail', 'userName', 'userPicture', 'googleCredential', 'googleAccessToken', 'googleAccessTokenExpiry', 'supabaseAccessToken', 'supabaseRefreshToken', 'supabaseExpiresAt', 'isLoggedIn'].forEach(k => localStorage.removeItem(k));
   clearBookingCache(true);
   window.location.href = 'login.html';
@@ -47,7 +48,7 @@ bookingsList.addEventListener('click', e => {
   if (btn.dataset.action === 'edit') startEdit(row);
   else if (btn.dataset.action === 'delete') deleteBookingRow(row);
 });
-cancelEditBtn?.addEventListener('click', () => { resetFormToAddMode(); showFormMessage('ยกเลิกการแก้ไขแล้ว'); });
+cancelEditBtn?.addEventListener('click', () => { resetFormToAddMode(); showFormMessage('à¸¢à¸à¹€à¸¥à¸´à¸à¸à¸²à¸£à¹à¸à¹‰à¹„à¸‚à¹à¸¥à¹‰à¸§'); });
 document.getElementById('prevMonth').addEventListener('click', () => { currentDate.setMonth(currentDate.getMonth() - 1); renderCalendar(); });
 document.getElementById('nextMonth').addEventListener('click', () => { currentDate.setMonth(currentDate.getMonth() + 1); renderCalendar(); });
 dateInput.addEventListener('change', () => { selectedDate = dateInput.value; renderCalendar(); renderRoomAvailability(selectedDate); refreshTimeChoices(); });
@@ -77,13 +78,6 @@ function bookingDate(b) {
   if (typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v)) return v;
   const d = new Date(v);
   return Number.isNaN(d.getTime()) ? String(v || '') : formatDate(d);
-}
-function bookingEndAt(b) {
-  const d = bookingDate(b);
-  const dm = String(d).match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  const tm = timeLabel(field(b, 'EndTime', 'end_time')).match(/^(\d{1,2}):(\d{2})/);
-  if (!dm || !tm) return null;
-  return new Date(Number(dm[1]), Number(dm[2]) - 1, Number(dm[3]), Number(tm[1]), Number(tm[2]), 0, 0);
 }
 function field(b, upper, lower) { return b[upper] ?? b[lower] ?? ''; }
 function currentRoomBookings() {
@@ -193,10 +187,10 @@ async function loadBookings(options = {}) {
     bookings = cached.bookings;
     canEdit = cached.canEdit === true && (localStorage.getItem('userEmail') || '').toLowerCase() === 'whatman@shc.ac.th';
     renderCalendar(); renderRoomAvailability(dateInput.value || selectedDate); renderBookingsList(); refreshTimeChoices();
-    setConnection('เชื่อมต่อแล้ว • กำลังอัปเดต...');
+    setConnection('à¹€à¸Šà¸·à¹ˆà¸­à¸¡à¸•à¹ˆà¸­à¹à¸¥à¹‰à¸§ â€¢ à¸à¸³à¸¥à¸±à¸‡à¸­à¸±à¸›à¹€à¸”à¸•...');
   } else if (!silent) {
-    bookingsList.innerHTML = '<p class="empty">กำลังโหลด...</p>';
-    setConnection('กำลังเชื่อมต่อฐานข้อมูล...');
+    bookingsList.innerHTML = '<p class="empty">à¸à¸³à¸¥à¸±à¸‡à¹‚à¸«à¸¥à¸”...</p>';
+    setConnection('à¸à¸³à¸¥à¸±à¸‡à¹€à¸Šà¸·à¹ˆà¸­à¸¡à¸•à¹ˆà¸­à¸à¸²à¸™à¸‚à¹‰à¸­à¸¡à¸¹à¸¥...');
   }
   try {
     const data = await supabaseRequest('list', {});
@@ -207,14 +201,14 @@ async function loadBookings(options = {}) {
     if (bu) bu.textContent = localStorage.getItem('userName') || '';
     renderCalendar(); renderRoomAvailability(dateInput.value || selectedDate); renderBookingsList();
     if (!silent) refreshTimeChoices();
-    setConnection('เชื่อมต่อข้อมูลแล้ว');
+    setConnection('à¹€à¸Šà¸·à¹ˆà¸­à¸¡à¸•à¹ˆà¸­à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹à¸¥à¹‰à¸§');
     return bookings;
   } catch (err) {
     if (!silent && cached) {
-      setConnection('แสดงข้อมูลล่าสุด • เชื่อมต่อไม่ได้', true);
+      setConnection('à¹à¸ªà¸”à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸¥à¹ˆà¸²à¸ªà¸¸à¸” â€¢ à¹€à¸Šà¸·à¹ˆà¸­à¸¡à¸•à¹ˆà¸­à¹„à¸¡à¹ˆà¹„à¸”à¹‰', true);
     } else if (!silent) {
-      bookingsList.innerHTML = `<p class="empty">โหลดข้อมูลไม่สำเร็จ: ${escapeHtml(err.message)}</p>`;
-      setConnection(`เชื่อมต่อไม่ได้: ${err.message}`, true);
+      bookingsList.innerHTML = `<p class="empty">à¹‚à¸«à¸¥à¸”à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ: ${escapeHtml(err.message)}</p>`;
+      setConnection(`à¹€à¸Šà¸·à¹ˆà¸­à¸¡à¸•à¹ˆà¸­à¹„à¸¡à¹ˆà¹„à¸”à¹‰: ${err.message}`, true);
     }
     throw err;
   }
@@ -225,10 +219,10 @@ function setConnection(text, error = false) {
 }
 function renderCalendar() {
   const y = currentDate.getFullYear(), m = currentDate.getMonth();
-  const months = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  const months = ['à¸¡à¸à¸£à¸²à¸„à¸¡','à¸à¸¸à¸¡à¸ à¸²à¸žà¸±à¸™à¸˜à¹Œ','à¸¡à¸µà¸™à¸²à¸„à¸¡','à¹€à¸¡à¸©à¸²à¸¢à¸™','à¸žà¸¤à¸©à¸ à¸²à¸„à¸¡','à¸¡à¸´à¸–à¸¸à¸™à¸²à¸¢à¸™','à¸à¸£à¸à¸Žà¸²à¸„à¸¡','à¸ªà¸´à¸‡à¸«à¸²à¸„à¸¡','à¸à¸±à¸™à¸¢à¸²à¸¢à¸™','à¸•à¸¸à¸¥à¸²à¸„à¸¡','à¸žà¸¤à¸¨à¸ˆà¸´à¸à¸²à¸¢à¸™','à¸˜à¸±à¸™à¸§à¸²à¸„à¸¡'];
   currentMonthEl.textContent = `${months[m]} ${y + 543}`;
   const first = new Date(y, m, 1), last = new Date(y, m + 1, 0);
-  const days = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+  const days = ['à¸­à¸²','à¸ˆ','à¸­','à¸ž','à¸žà¸¤','à¸¨','à¸ª'];
   let html = days.map(d => `<div class="calendar-header">${d}</div>`).join('');
   for (let i = 0; i < first.getDay(); i++) html += '<div class="calendar-day empty"></div>';
   const today = formatDate(new Date());
@@ -246,22 +240,19 @@ function renderRoomAvailability(date) {
   selectedDateLabel.textContent = date || '';
   roomAvailability.innerHTML = ROOMS.map(room => {
     const items = bookings.filter(b => bookingDate(b) === date && field(b, 'Room', 'room') === room);
-    const details = items.map(b => `<div class="room-booking-detail">⏰ ${escapeHtml(timeLabel(field(b,'StartTime','start_time')))}–${escapeHtml(timeLabel(field(b,'EndTime','end_time')))} &nbsp; 👤 ${escapeHtml(field(b,'BookerName','booker_name'))}</div>`).join('');
-    return `<div class="room-card ${items.length?'booked':'available'}"><div class="room-name">${escapeHtml(room)}</div><div class="room-status">${items.length ? `จองแล้ว ${items.length} รายการ` : 'ว่าง'}</div>${details}</div>`;
+    const details = items.map(b => `<div class="room-booking-detail">â° ${escapeHtml(timeLabel(field(b,'StartTime','start_time')))}â€“${escapeHtml(timeLabel(field(b,'EndTime','end_time')))} &nbsp; ðŸ‘¤ ${escapeHtml(field(b,'BookerName','booker_name'))}</div>`).join('');
+    return `<div class="room-card ${items.length?'booked':'available'}"><div class="room-name">${escapeHtml(room)}</div><div class="room-status">${items.length ? `à¸ˆà¸­à¸‡à¹à¸¥à¹‰à¸§ ${items.length} à¸£à¸²à¸¢à¸à¸²à¸£` : 'à¸§à¹ˆà¸²à¸‡'}</div>${details}</div>`;
   }).join('');
 }
 function renderBookingsList() {
   const userEmail = (localStorage.getItem('userEmail') || '').toLowerCase();
-  const now = new Date();
   const mine = bookings.filter(b => {
     const bEmail = (field(b, 'Email', 'email') || '').toLowerCase();
-    if (bEmail !== userEmail) return false;
-    const end = bookingEndAt(b);
-    return !end || end > now;
+    return bEmail === userEmail;
   });
-  if (!mine.length) { bookingsList.innerHTML = '<p class="empty">ไม่มีการจองที่ยังไม่สิ้นสุด</p>'; return; }
+  if (!mine.length) { bookingsList.innerHTML = '<p class="empty">à¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¸¡à¸µà¸à¸²à¸£à¸ˆà¸­à¸‡à¸‚à¸­à¸‡à¸„à¸¸à¸“</p>'; return; }
   const sorted = [...mine].sort((a,b) => (bookingDate(a)+field(a,'StartTime','start_time')).localeCompare(bookingDate(b)+field(b,'StartTime','start_time')));
-  bookingsList.innerHTML = sorted.map(b => `<div class="booking-item"><span class="room-badge">${escapeHtml(field(b,'Room','room'))}</span><div class="details"><strong>${escapeHtml(field(b,'BookerName','booker_name'))}</strong><div class="meta">📅 ${escapeHtml(bookingDate(b))} &nbsp; ⏰ ${escapeHtml(timeLabel(field(b,'StartTime','start_time')))}–${escapeHtml(timeLabel(field(b,'EndTime','end_time')))}</div>${field(b,'Attendees','attendees')?`<div class="meta">👥 ${escapeHtml(field(b,'Attendees','attendees'))} คน</div>`:''}${field(b,'TargetGroup','target_group')?`<div class="meta">🎯 ${escapeHtml(field(b,'TargetGroup','target_group'))}</div>`:''}${field(b,'Equipment','equipment')?`<div class="meta">🔧 ${escapeHtml(field(b,'Equipment','equipment'))}</div>`:''}${field(b,'Purpose','purpose')?`<div class="meta">📝 ${escapeHtml(field(b,'Purpose','purpose'))}</div>`:''}<div class="meta">📞 ${escapeHtml(field(b,'Phone','phone') || 'ไม่ระบุ')}</div>${field(b,'Email','email')?`<div class="meta">✉️ ${escapeHtml(field(b,'Email','email'))}</div>`:''}<div class="booking-actions"><button type="button" class="btn btn-danger btn-sm" data-action="delete" data-row="${b.booking_id}">🗑️ ลบ</button></div></div></div>`).join('');
+  bookingsList.innerHTML = sorted.map(b => `<div class="booking-item"><span class="room-badge">${escapeHtml(field(b,'Room','room'))}</span><div class="details"><strong>${escapeHtml(field(b,'BookerName','booker_name'))}</strong><div class="meta">ðŸ“… ${escapeHtml(bookingDate(b))} &nbsp; â° ${escapeHtml(timeLabel(field(b,'StartTime','start_time')))}â€“${escapeHtml(timeLabel(field(b,'EndTime','end_time')))}</div>${field(b,'Attendees','attendees')?`<div class="meta">ðŸ‘¥ ${escapeHtml(field(b,'Attendees','attendees'))} à¸„à¸™</div>`:''}${field(b,'TargetGroup','target_group')?`<div class="meta">ðŸŽ¯ ${escapeHtml(field(b,'TargetGroup','target_group'))}</div>`:''}${field(b,'Equipment','equipment')?`<div class="meta">ðŸ”§ ${escapeHtml(field(b,'Equipment','equipment'))}</div>`:''}${field(b,'Purpose','purpose')?`<div class="meta">ðŸ“ ${escapeHtml(field(b,'Purpose','purpose'))}</div>`:''}<div class="meta">ðŸ“ž ${escapeHtml(field(b,'Phone','phone') || 'à¹„à¸¡à¹ˆà¸£à¸°à¸šà¸¸')}</div>${field(b,'Email','email')?`<div class="meta">âœ‰ï¸ ${escapeHtml(field(b,'Email','email'))}</div>`:''}<div class="booking-actions"><button type="button" class="btn btn-danger btn-sm" data-action="delete" data-row="${b.booking_id}">ðŸ—‘ï¸ à¸¥à¸š</button></div></div></div>`).join('');
 }
 function populateTimeSelects() {
   const hours = Array.from({length:24}, (_,h) => String(h).padStart(2,'0'));
@@ -308,7 +299,7 @@ function setTimeSelects(start, end) {
 function resetFormToAddMode() {
   editingRow = null;
   editingOriginal = null;
-  submitBtn.textContent = 'จองห้องประชุม';
+  submitBtn.textContent = 'à¸ˆà¸­à¸‡à¸«à¹‰à¸­à¸‡à¸›à¸£à¸°à¸Šà¸¸à¸¡';
   if (cancelEditBtn) cancelEditBtn.hidden = true;
   bookingForm.reset();
   if (bookerEmailInput) bookerEmailInput.value = localStorage.getItem('userEmail') || '';
@@ -320,39 +311,39 @@ function resetFormToAddMode() {
 async function submitBooking() {
   const booking = readBookingForm();
   const s = timeToMinutes(booking.start_time), e = timeToMinutes(booking.end_time);
-  if (!booking.date || !booking.room || !(s < e)) return showFormMessage('จองไม่สำเร็จ กรุณาตรวจสอบวัน ห้อง และเวลาเริ่ม/สิ้นสุดใหม่', true);
-  if (currentRoomBookings().some(b => overlaps(s,e,b))) return showFormMessage('จองไม่สำเร็จ: ช่วงเวลานี้มีผู้จองแล้ว กรุณาตรวจสอบเวลาและเลือกเวลาใหม่', true);
+  if (!booking.date || !booking.room || !(s < e)) return showFormMessage('à¸ˆà¸­à¸‡à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ à¸à¸£à¸¸à¸“à¸²à¸•à¸£à¸§à¸ˆà¸ªà¸­à¸šà¸§à¸±à¸™ à¸«à¹‰à¸­à¸‡ à¹à¸¥à¸°à¹€à¸§à¸¥à¸²à¹€à¸£à¸´à¹ˆà¸¡/à¸ªà¸´à¹‰à¸™à¸ªà¸¸à¸”à¹ƒà¸«à¸¡à¹ˆ', true);
+  if (currentRoomBookings().some(b => overlaps(s,e,b))) return showFormMessage('à¸ˆà¸­à¸‡à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ: à¸Šà¹ˆà¸§à¸‡à¹€à¸§à¸¥à¸²à¸™à¸µà¹‰à¸¡à¸µà¸œà¸¹à¹‰à¸ˆà¸­à¸‡à¹à¸¥à¹‰à¸§ à¸à¸£à¸¸à¸“à¸²à¸•à¸£à¸§à¸ˆà¸ªà¸­à¸šà¹€à¸§à¸¥à¸²à¹à¸¥à¸°à¹€à¸¥à¸·à¸­à¸à¹€à¸§à¸¥à¸²à¹ƒà¸«à¸¡à¹ˆ', true);
   if (editingRow !== null) return submitEdit(booking);
-  showFormMessage('กำลังตรวจสอบและบันทึก...');
+  showFormMessage('à¸à¸³à¸¥à¸±à¸‡à¸•à¸£à¸§à¸ˆà¸ªà¸­à¸šà¹à¸¥à¸°à¸šà¸±à¸™à¸—à¸¶à¸...');
   try {
     const created = await supabaseRequest('create', { payload: booking });
     const target = signature(booking);
     const saved = await pollBookings(() => bookings.some(b => signatureOf(b) === target));
     if (saved) {
-      showFormMessage('✅ จองสำเร็จ', false);
+      showFormMessage('âœ… à¸ˆà¸­à¸‡à¸ªà¸³à¹€à¸£à¹‡à¸ˆ', false);
       selectedDate = booking.date;
       currentDate = new Date(`${selectedDate}T00:00:00`);
       resetFormToAddMode();
       renderCalendar(); renderRoomAvailability(selectedDate); refreshTimeChoices();
     } else {
-      showFormMessage('❌ จองไม่สำเร็จ กรุณาตรวจสอบวัน ห้อง และเวลาการจองใหม่ แล้วลองอีกครั้ง', true);
+      showFormMessage('âŒ à¸ˆà¸­à¸‡à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ à¸à¸£à¸¸à¸“à¸²à¸•à¸£à¸§à¸ˆà¸ªà¸­à¸šà¸§à¸±à¸™ à¸«à¹‰à¸­à¸‡ à¹à¸¥à¸°à¹€à¸§à¸¥à¸²à¸à¸²à¸£à¸ˆà¸­à¸‡à¹ƒà¸«à¸¡à¹ˆ à¹à¸¥à¹‰à¸§à¸¥à¸­à¸‡à¸­à¸µà¸à¸„à¸£à¸±à¹‰à¸‡', true);
     }
   } catch (err) {
     if (err.code === 'SLOT_CONFLICT') {
-      showFormMessage('❌ จองไม่สำเร็จ: ช่วงเวลานี้มีผู้จองแล้ว กรุณาเลือกเวลาอื่น', true);
+      showFormMessage('âŒ à¸ˆà¸­à¸‡à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ: à¸Šà¹ˆà¸§à¸‡à¹€à¸§à¸¥à¸²à¸™à¸µà¹‰à¸¡à¸µà¸œà¸¹à¹‰à¸ˆà¸­à¸‡à¹à¸¥à¹‰à¸§ à¸à¸£à¸¸à¸“à¸²à¹€à¸¥à¸·à¸­à¸à¹€à¸§à¸¥à¸²à¸­à¸·à¹ˆà¸™', true);
     } else if (err.message === 'SESSION_EXPIRED') {
-      showFormMessage('❌ เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่', true);
+      showFormMessage('âŒ à¹€à¸‹à¸ªà¸Šà¸±à¸™à¸«à¸¡à¸”à¸­à¸²à¸¢à¸¸ à¸à¸£à¸¸à¸“à¸²à¹€à¸‚à¹‰à¸²à¸ªà¸¹à¹ˆà¸£à¸°à¸šà¸šà¹ƒà¸«à¸¡à¹ˆ', true);
     } else {
-      showFormMessage(`❌ ยืนยันผลการจองไม่ได้ กรุณาตรวจสอบรายการก่อนส่งซ้ำ (${err.message})`, true);
+      showFormMessage(`âŒ à¸¢à¸·à¸™à¸¢à¸±à¸™à¸œà¸¥à¸à¸²à¸£à¸ˆà¸­à¸‡à¹„à¸¡à¹ˆà¹„à¸”à¹‰ à¸à¸£à¸¸à¸“à¸²à¸•à¸£à¸§à¸ˆà¸ªà¸­à¸šà¸£à¸²à¸¢à¸à¸²à¸£à¸à¹ˆà¸­à¸™à¸ªà¹ˆà¸‡à¸‹à¹‰à¸³ (${err.message})`, true);
     }
   }
 }
 async function submitEdit(booking) {
   const row = editingRow;
   const original = editingOriginal;
-  if (!original) return showFormMessage('ไม่พบข้อมูลรายการเดิม กรุณากดแก้ไขใหม่', true);
+  if (!original) return showFormMessage('à¹„à¸¡à¹ˆà¸žà¸šà¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸£à¸²à¸¢à¸à¸²à¸£à¹€à¸”à¸´à¸¡ à¸à¸£à¸¸à¸“à¸²à¸à¸”à¹à¸à¹‰à¹„à¸‚à¹ƒà¸«à¸¡à¹ˆ', true);
   const target = signature(booking);
-  showFormMessage('กำลังบันทึกการแก้ไข...');
+  showFormMessage('à¸à¸³à¸¥à¸±à¸‡à¸šà¸±à¸™à¸—à¸¶à¸à¸à¸²à¸£à¹à¸à¹‰à¹„à¸‚...');
   try {
     const updated = await supabaseRequest('update', {
       id: row,
@@ -361,29 +352,29 @@ async function submitEdit(booking) {
     });
     const saved = await pollBookings(() => bookings.some(b => signatureOf(b) === target));
     if (saved) {
-      showFormMessage('✅ แก้ไขสำเร็จ', false);
+      showFormMessage('âœ… à¹à¸à¹‰à¹„à¸‚à¸ªà¸³à¹€à¸£à¹‡à¸ˆ', false);
       selectedDate = booking.date;
       currentDate = new Date(`${selectedDate}T00:00:00`);
       resetFormToAddMode();
       renderCalendar(); renderRoomAvailability(selectedDate); refreshTimeChoices();
     } else {
-      showFormMessage('❌ แก้ไขไม่สำเร็จ กรุณาตรวจสอบวัน ห้อง และเวลา แล้วลองอีกครั้ง', true);
+      showFormMessage('âŒ à¹à¸à¹‰à¹„à¸‚à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ à¸à¸£à¸¸à¸“à¸²à¸•à¸£à¸§à¸ˆà¸ªà¸­à¸šà¸§à¸±à¸™ à¸«à¹‰à¸­à¸‡ à¹à¸¥à¸°à¹€à¸§à¸¥à¸² à¹à¸¥à¹‰à¸§à¸¥à¸­à¸‡à¸­à¸µà¸à¸„à¸£à¸±à¹‰à¸‡', true);
     }
   } catch (err) {
     if (err.code === 'VERSION_CONFLICT') {
-      showFormMessage('❌ แก้ไขไม่สำเร็จ: ข้อมูลถูกแก้ไขโดยผู้ใช้อื่น กรุณารีเฟรช', true);
+      showFormMessage('âŒ à¹à¸à¹‰à¹„à¸‚à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ: à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸–à¸¹à¸à¹à¸à¹‰à¹„à¸‚à¹‚à¸”à¸¢à¸œà¸¹à¹‰à¹ƒà¸Šà¹‰à¸­à¸·à¹ˆà¸™ à¸à¸£à¸¸à¸“à¸²à¸£à¸µà¹€à¸Ÿà¸£à¸Š', true);
     } else if (err.code === 'SLOT_CONFLICT') {
-      showFormMessage('❌ แก้ไขไม่สำเร็จ: ช่วงเวลานี้มีผู้จองแล้ว', true);
+      showFormMessage('âŒ à¹à¸à¹‰à¹„à¸‚à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ: à¸Šà¹ˆà¸§à¸‡à¹€à¸§à¸¥à¸²à¸™à¸µà¹‰à¸¡à¸µà¸œà¸¹à¹‰à¸ˆà¸­à¸‡à¹à¸¥à¹‰à¸§', true);
     } else if (err.message === 'SESSION_EXPIRED') {
-      showFormMessage('❌ เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่', true);
+      showFormMessage('âŒ à¹€à¸‹à¸ªà¸Šà¸±à¸™à¸«à¸¡à¸”à¸­à¸²à¸¢à¸¸ à¸à¸£à¸¸à¸“à¸²à¹€à¸‚à¹‰à¸²à¸ªà¸¹à¹ˆà¸£à¸°à¸šà¸šà¹ƒà¸«à¸¡à¹ˆ', true);
     } else {
-      showFormMessage(`❌ แก้ไขไม่สำเร็จ (${err.message})`, true);
+      showFormMessage(`âŒ à¹à¸à¹‰à¹„à¸‚à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ (${err.message})`, true);
     }
   }
 }
 function startEdit(row) {
   const b = bookings.find(x => x.booking_id === row);
-  if (!b) return showFormMessage('ไม่พบรายการนี้ กรุณากดรีเฟรชแล้วลองใหม่', true);
+  if (!b) return showFormMessage('à¹„à¸¡à¹ˆà¸žà¸šà¸£à¸²à¸¢à¸à¸²à¸£à¸™à¸µà¹‰ à¸à¸£à¸¸à¸“à¸²à¸à¸”à¸£à¸µà¹€à¸Ÿà¸£à¸Šà¹à¸¥à¹‰à¸§à¸¥à¸­à¸‡à¹ƒà¸«à¸¡à¹ˆ', true);
   editingRow = row;
   editingOriginal = {
     version: b.version,
@@ -404,39 +395,39 @@ function startEdit(row) {
   dateInput.value = selectedDate;
   currentDate = new Date(`${selectedDate}T00:00:00`);
   setTimeSelects(editingOriginal.start_time, editingOriginal.end_time);
-  submitBtn.textContent = '💾 บันทึกการแก้ไข';
+  submitBtn.textContent = 'ðŸ’¾ à¸šà¸±à¸™à¸—à¸¶à¸à¸à¸²à¸£à¹à¸à¹‰à¹„à¸‚';
   if (cancelEditBtn) cancelEditBtn.hidden = false;
   renderCalendar(); renderRoomAvailability(selectedDate); refreshTimeChoices();
   bookingForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  showFormMessage(`กำลังแก้ไขรายการของ ${field(b,'BookerName','booker_name')} — แก้ข้อมูลแล้วกด “บันทึกการแก้ไข”`);
+  showFormMessage(`à¸à¸³à¸¥à¸±à¸‡à¹à¸à¹‰à¹„à¸‚à¸£à¸²à¸¢à¸à¸²à¸£à¸‚à¸­à¸‡ ${field(b,'BookerName','booker_name')} â€” à¹à¸à¹‰à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹à¸¥à¹‰à¸§à¸à¸” â€œà¸šà¸±à¸™à¸—à¸¶à¸à¸à¸²à¸£à¹à¸à¹‰à¹„à¸‚â€`);
 }
 async function deleteBookingRow(row) {
   const b = bookings.find(x => x.booking_id === row);
-  if (!b) return showFormMessage('ไม่พบรายการนี้ กรุณากดรีเฟรชแล้วลองใหม่', true);
+  if (!b) return showFormMessage('à¹„à¸¡à¹ˆà¸žà¸šà¸£à¸²à¸¢à¸à¸²à¸£à¸™à¸µà¹‰ à¸à¸£à¸¸à¸“à¸²à¸à¸”à¸£à¸µà¹€à¸Ÿà¸£à¸Šà¹à¸¥à¹‰à¸§à¸¥à¸­à¸‡à¹ƒà¸«à¸¡à¹ˆ', true);
   const userEmail = (localStorage.getItem('userEmail') || '').toLowerCase();
   const isOwner = (field(b, 'Email', 'email') || '').toLowerCase() === userEmail;
   const isAdmin = userEmail === 'whatman@shc.ac.th';
-  if (!isOwner && !isAdmin) return showFormMessage('ไม่มีสิทธิ์ลบรายการนี้', true);
+  if (!isOwner && !isAdmin) return showFormMessage('à¹„à¸¡à¹ˆà¸¡à¸µà¸ªà¸´à¸—à¸˜à¸´à¹Œà¸¥à¸šà¸£à¸²à¸¢à¸à¸²à¸£à¸™à¸µà¹‰', true);
   const start = timeLabel(field(b,'StartTime','start_time'));
   const end = timeLabel(field(b,'EndTime','end_time'));
-  const label = `${field(b,'BookerName','booker_name')} — ${bookingDate(b)} ${start}–${end} (${field(b,'Room','room')})`;
-  if (!window.confirm(`ต้องการลบรายการจองนี้หรือไม่?\n${label}`)) return;
+  const label = `${field(b,'BookerName','booker_name')} â€” ${bookingDate(b)} ${start}â€“${end} (${field(b,'Room','room')})`;
+  if (!window.confirm(`à¸•à¹‰à¸­à¸‡à¸à¸²à¸£à¸¥à¸šà¸£à¸²à¸¢à¸à¸²à¸£à¸ˆà¸­à¸‡à¸™à¸µà¹‰à¸«à¸£à¸·à¸­à¹„à¸¡à¹ˆ?\n${label}`)) return;
   const original = { version: b.version };
-  showFormMessage('กำลังลบรายการ...');
+  showFormMessage('à¸à¸³à¸¥à¸±à¸‡à¸¥à¸šà¸£à¸²à¸¢à¸à¸²à¸£...');
   try {
     await supabaseRequest('delete', { id: row, expected_version: b.version });
     const deleted = await pollBookings(() => !bookings.some(x => x.booking_id === row));
     if (deleted) {
       if (editingRow === row) resetFormToAddMode();
-      showFormMessage('✅ ลบรายการสำเร็จ', false);
+      showFormMessage('âœ… à¸¥à¸šà¸£à¸²à¸¢à¸à¸²à¸£à¸ªà¸³à¹€à¸£à¹‡à¸ˆ', false);
     } else {
-      showFormMessage('❌ ลบไม่สำเร็จ กรุณารีเฟรชแล้วลองใหม่', true);
+      showFormMessage('âŒ à¸¥à¸šà¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ à¸à¸£à¸¸à¸“à¸²à¸£à¸µà¹€à¸Ÿà¸£à¸Šà¹à¸¥à¹‰à¸§à¸¥à¸­à¸‡à¹ƒà¸«à¸¡à¹ˆ', true);
     }
   } catch (err) {
     if (err.code === 'VERSION_CONFLICT') {
-      showFormMessage('❌ ลบไม่สำเร็จ: ข้อมูลถูกแก้ไขโดยผู้ใช้อื่น กรุณารีเฟรช', true);
+      showFormMessage('âŒ à¸¥à¸šà¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ: à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸–à¸¹à¸à¹à¸à¹‰à¹„à¸‚à¹‚à¸”à¸¢à¸œà¸¹à¹‰à¹ƒà¸Šà¹‰à¸­à¸·à¹ˆà¸™ à¸à¸£à¸¸à¸“à¸²à¸£à¸µà¹€à¸Ÿà¸£à¸Š', true);
     } else {
-      showFormMessage(`❌ ลบไม่สำเร็จ (${err.message})`, true);
+      showFormMessage(`âŒ à¸¥à¸šà¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ (${err.message})`, true);
     }
   }
 }
