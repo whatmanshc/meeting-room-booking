@@ -7,8 +7,6 @@
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxrd3R1dHVtdmR6ZXN1dmVzYndoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTYwMDEsImV4cCI6MjExMTczMjAwMX0.cELDAyEkCP0wATWCLMQdzlhba-92UgoVxGZNtdgOBGE';
   var API_URL = SUPABASE_URL + '/functions/v1/building-api';
   var CATS = ['น้ำ','ไฟ','แอร์','อื่นๆ'];
-  var adminList = [];
-  var mgmtList = [];
   var KEYS = {
     access: 'building.supabaseAccessToken',
     refresh: 'building.supabaseRefreshToken',
@@ -153,21 +151,6 @@
       return '<label for="' + esc(id) + '"><input type="checkbox" id="' + esc(id) + '" data-email="' + esc(email) + '" data-cat="' + esc(c) + '"' + on + dis + ' /> ' + esc(c) + '</label>';
     }).join('') + '</div>';
   }
-  function updateStats() {
-    var admin = adminList || [];
-    var mgmt = mgmtList || [];
-    if ($('statAdminCount')) $('statAdminCount').textContent = admin.length;
-    if ($('statMgmtCount')) $('statMgmtCount').textContent = mgmt.length;
-    if ($('cntMgmt')) $('cntMgmt').textContent = mgmt.length;
-    var catSet = {};
-    mgmt.forEach(function (m) { (m.categories || []).forEach(function (c) { catSet[c] = true; }); });
-    if ($('statCatCount')) $('statCatCount').textContent = Object.keys(catSet).length;
-  }
-  function filterList(list, query) {
-    var q = (query || '').trim().toLowerCase();
-    if (!q) return list.slice();
-    return list.filter(function (a) { return (a.email || '').toLowerCase().indexOf(q) !== -1; });
-  }
   function renderAdminTable(list) {
     $('cntAdmin').textContent = list.length;
     $('adminRows').innerHTML = list.map(function (a) {
@@ -181,6 +164,7 @@
     });
   }
   function renderMgmtTable(list) {
+    $('cntMgmt').textContent = list.length;
     $('mgmtRows').innerHTML = list.map(function (a) {
       var cats = Array.isArray(a.categories) ? a.categories : [];
       return '<tr><td>' + esc(a.email) + (a.is_self ? ' <span class="meta">(คุณ)</span>' : '') + '</td>' +
@@ -198,14 +182,10 @@
 
   function loadRoles() {
     api('admin_list').then(function (res) {
-      adminList = (res && res.data) || [];
-      renderAdminTable(adminList);
-      updateStats();
+      renderAdminTable((res && res.data) || []);
     }).catch(function (err) { setMsg('adminMsg', errorText(err), 'error'); });
     api('management_list').then(function (res) {
-      mgmtList = (res && res.data) || [];
-      renderMgmtTable(filterList(mgmtList, $('mgmtSearch') ? $('mgmtSearch').value : ''));
-      updateStats();
+      renderMgmtTable((res && res.data) || []);
     }).catch(function (err) { setMsg('mgmtMsg', errorText(err), 'error'); });
   }
 
@@ -268,11 +248,6 @@
     };
     $('adminAddForm').addEventListener('submit', function (e) { e.preventDefault(); addRole('admin', 'adminEmailInput', 'adminMsg', 'admin_add', 'already_admin', 'admin'); });
     $('mgmtAddForm').addEventListener('submit', function (e) { e.preventDefault(); addRole('management', 'mgmtEmailInput', 'mgmtMsg', 'management_add', 'already_management', 'management'); });
-    if ($('mgmtSearch')) {
-      $('mgmtSearch').addEventListener('input', function () {
-        renderMgmtTable(filterList(mgmtList, $('mgmtSearch').value));
-      });
-    }
   }
 
   function boot() {
