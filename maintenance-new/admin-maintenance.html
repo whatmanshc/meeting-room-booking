@@ -1,10 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="preconnect" href="https://accounts.google.com" />
   <link rel="preconnect" href="https://apis.google.com" />
+  <script src="line-out.js?v=3"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <title>จัดการงานซ่อมบำรุง - Admin</title>
   <link rel="stylesheet" href="style.css" />
@@ -25,8 +26,6 @@
     .filter-btn[data-filter="done"].active { background: linear-gradient(135deg, #16a34a, #15803d); }
     @media (max-width: 640px) { .filter-btn { flex-basis: 100%; } }
   </style>
-  <link rel="icon" type="image/png" href="/meeting-room-booking/favicon.png" />
-  <link rel="stylesheet" href="/meeting-room-booking/emc-theme.css?v=3" />
 </head>
 <body>
   <header>
@@ -35,7 +34,7 @@
     <p class="subtitle">หน้าผู้ดูแลระบบ — โรงเรียนพระหฤทัยคอนแวนต์</p>
     <div class="user-bar">
       <span id="headerUserName"></span>
-      <a href="index.html" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">← กลับ</a>
+      <a href="maintenance.html" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">← กลับ</a>
       <button id="headerSignOut" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">ออกจากระบบ</button>
     </div>
   </header>
@@ -60,14 +59,15 @@
   <footer><p>ข้อมูลจัดเก็บใน Supabase (หลัก) และ Google Sheet (สำรอง)</p></footer>
 
   <script>
+    if (window.__lineLeaving) return;
     if (!window.__lineLeaving && (localStorage.getItem('isLoggedIn') !== 'true' || !localStorage.getItem('googleCredential'))) {
       window.location.href = 'login.html';
     }
     if ((localStorage.getItem('userEmail') || '').toLowerCase() !== 'whatman@shc.ac.th') {
-      window.location.href = 'index.html';
+      window.location.href = 'maintenance.html';
     }
   </script>
-  <script src="session.js?v=4"></script>
-  <script src="admin-maintenance.js?v=8"></script>
+  <script src="session.js?v=3"></script>
+  <script src="admin-maintenance.js?v=7"></script>
 </body>
 </html>
