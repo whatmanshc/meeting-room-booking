@@ -1,7 +1,7 @@
-const API_URL = 'https://YOUR_PROJECT.supabase.co/functions/v1/maintenance-api';
+﻿const API_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co/functions/v1/maintenance-api';
 
 function apiToken() {
-  return window.getApiToken ? Promise.resolve(window.getApiToken()) : Promise.resolve(localStorage.getItem('googleCredential') || '');
+  return Promise.resolve(localStorage.getItem('googleCredential') || '');
 }
 
 var maintList = document.getElementById('maintList');
@@ -13,7 +13,6 @@ if (headerUserName) headerUserName.textContent = localStorage.getItem('userName'
 var signOutBtn = document.getElementById('headerSignOut');
 if (signOutBtn) {
   signOutBtn.addEventListener('click', function() {
-    if (window.__lineLeaving) return;
     localStorage.removeItem('userEmail');
     localStorage.removeItem('userName');
     localStorage.removeItem('userPicture');
@@ -107,8 +106,7 @@ function confirmWrite_(check) {
 function loadMaintenance() {
   if (maintList) maintList.innerHTML = '<p class="empty">กำลังโหลด...</p>';
   fetchMaintRows_().then(function(data) {
-    if (!data || !data.success) throw new Error((data && data.error) || 'Apps Script ตอบกลับไม่สำเร็จ');
-    window._maintData = Array.isArray(data.data) ? data.data : [];
+    window._maintData = Array.isArray(data) ? data : [];
     renderMaintenanceList();
     var el = document.getElementById('connStatus');
     if (el) { el.textContent = 'เชื่อมต่อข้อมูลแล้ว'; el.className = 'status success'; }

@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="preconnect" href="https://accounts.google.com" />
   <link rel="preconnect" href="https://apis.google.com" />
-  <script src="line-out.js?v=4"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <title>งานซ่อมบำรุง</title>
   <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/png" href="/meeting-room-booking/favicon.png" />
+  <link rel="stylesheet" href="/meeting-room-booking/emc-theme.css?v=3" />
 </head>
 <body>
   <header>
@@ -17,7 +18,7 @@
     <p class="subtitle">ระบบแจ้งซ่อมบำรุงออนไลน์ — โรงเรียนพระหฤทัยคอนแวนต์</p>
     <div class="user-bar">
       <span id="headerUserName"></span>
-      <a href="home.html" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">← กลับ</a>
+      <a href="https://whatmanshc.github.io/meeting-room-booking/" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">← กลับ</a>
       <a id="adminLink" href="admin-maintenance.html" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;display:none;">🛠️ จัดการ</a>
       <button id="headerSignOut" class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;">ออกจากระบบ</button>
     </div>
@@ -70,7 +71,6 @@
   <footer><p>ข้อมูลจัดเก็บใน Supabase (หลัก) และ Google Sheet (สำรอง)</p></footer>
 
   <script>
-    if (window.__lineLeaving) return;
     if (!window.__lineLeaving && (localStorage.getItem('isLoggedIn') !== 'true' || !localStorage.getItem('googleCredential'))) {
       window.location.href = 'login.html';
     }
@@ -102,7 +102,7 @@
       if (wt) { wt.addEventListener('change', updateSubType); updateSubType(); }
     })();
   </script>
-  <script src="session.js?v=4"></script>
-  <script src="maintenance.js?v=11"></script>
+  <script src="session.js?v=5"></script>
+  <script src="maintenance.js?v=16"></script>
 </body>
 </html>

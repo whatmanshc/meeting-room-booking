@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="line-out.js?v=4"></script>
   <title>จัดการการจองห้องประชุม</title>
   <link rel="stylesheet" href="style.css" />
   <style>
@@ -25,6 +24,8 @@
     .edit-grid .wide { grid-column:1/-1; }
     @media (max-width:700px) { .admin-table { display:block; overflow-x:auto; } }
   </style>
+  <link rel="icon" type="image/png" href="/meeting-room-booking/favicon.png" />
+  <link rel="stylesheet" href="/meeting-room-booking/emc-theme.css?v=3" />
 </head>
 <body>
   <header>
@@ -49,10 +50,8 @@
         <button id="refreshBtn" class="btn btn-secondary">🔄 รีเฟรช</button>
       </div>
       <div class="stats-grid">
-        <div class="stat"><span>รายการที่ใช้งาน</span><strong id="statTotal">0</strong></div>
         <div class="stat"><span>รายการวันนี้</span><strong id="statToday">0</strong></div>
-        <div class="stat"><span>คิวสำรองค้าง</span><strong id="statPending">0</strong></div>
-        <div class="stat"><span>สำรองล้มเหลว</span><strong id="statDead">0</strong></div>
+        <div class="stat"><span>คงเหลือวันนี้</span><strong id="statRemaining">0</strong></div>
       </div>
       <div class="filters">
         <input id="searchInput" type="search" placeholder="ค้นหาชื่อ/อีเมล/ห้อง/วัตถุประสงค์" />
@@ -98,7 +97,6 @@
 
   <script>
     (function () {
-      if (window.__lineLeaving) return;
       const ok = localStorage.getItem('isLoggedIn') === 'true'
         && !!localStorage.getItem('supabaseRefreshToken')
         && !!localStorage.getItem('supabaseAccessToken')
@@ -106,7 +104,7 @@
       if (!ok) window.location.replace('index.html');
     })();
   </script>
-  <script src="session.js?v=4"></script>
-  <script src="admin.js?v=3"></script>
+  <script src="session.js?v=3"></script>
+  <script src="admin.js?v=2"></script>
 </body>
 </html>

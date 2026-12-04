@@ -1,28 +1,13 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="line-out.js?v=4"></script>
-  <title>กำลังเปลี่ยนหน้า...</title>
-  <style>
-    body { font-family: Prompt, sans-serif; display:flex; align-items:center; justify-content:center; height:100vh; margin:0; background:#f8fafc; }
-    .msg { text-align:center; padding:24px; background:#fff; border-radius:16px; box-shadow:0 4px 20px rgba(15,23,42,0.06); }
-    .spinner { width:40px; height:40px; border:3px solid #e2e8f0; border-top-color:#dc2626; border-radius:50%; animation:spin 1s linear infinite; margin:0 auto 16px; }
-    @keyframes spin { to { transform:rotate(360deg); } }
-  </style>
+  <meta http-equiv="refresh" content="0; url=maintenance-new/" />
+  <title>กำลังไปยังระบบงานซ่อมบำรุงใหม่</title>
 </head>
 <body>
-  <div class="msg">
-    <div class="spinner"></div>
-    <p>กำลังเปิดระบบซ่อมบำรุงใหม่...</p>
-  </div>
-  <script>
-    if (window.__lineLeaving) {
-      // In LINE webview - line-out.js will handle
-    } else {
-      window.location.replace('maintenance-new/');
-    }
-  </script>
+  <p>กำลังไปยังระบบงานซ่อมบำรุงใหม่... <a href="maintenance-new/">คลิกที่นี่หากไม่เปลี่ยนหน้า</a></p>
+  <script>location.replace('maintenance-new/');</script>
 </body>
 </html>

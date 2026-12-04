@@ -1,6 +1,6 @@
-// Google Sign-In callback for Supabase OAuth
-const SUPABASE_URL = 'https://YOUR_PROJECT.supabase.co';
-const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
+﻿// Google Sign-In callback for Supabase OAuth
+const SUPABASE_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxrd3R1dHVtdmR6ZXN1dmVzYndoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTYwMDEsImV4cCI6MjExMTczMjAwMX0.cELDAyEkCP0wATWCLMQdzlhba-92UgoVxGZNtdgOBGE';
 
 async function handleCredentialResponse(response) {
   const credential = response.credential;
@@ -50,7 +50,7 @@ async function handleCredentialResponse(response) {
     localStorage.setItem('isLoggedIn', 'true');
 
     showUserInfo(name, email);
-    setTimeout(() => window.location.replace('maintenance.html'), 500);
+    setTimeout(() => window.location.replace('index.html'), 500);
   } catch (err) {
     document.getElementById('loginMsg').textContent = `❌ เข้าสู่ระบบไม่สำเร็จ: ${err.message}`;
     document.getElementById('loginMsg').className = 'status error';
@@ -104,10 +104,9 @@ function signOut() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  if (window.__lineLeaving) return;
   const isLoggedIn = localStorage.getItem('isLoggedIn');
   if (isLoggedIn === 'true' && (localStorage.getItem('supabaseAccessToken') || localStorage.getItem('googleCredential'))) {
-    window.location.replace('maintenance.html');
+    window.location.replace('index.html');
     return;
   } else if (isLoggedIn === 'true') {
     ['userEmail', 'userName', 'userPicture', 'googleCredential', 'supabaseAccessToken', 'supabaseRefreshToken', 'supabaseExpiresAt', 'isLoggedIn'].forEach(k => localStorage.removeItem(k));

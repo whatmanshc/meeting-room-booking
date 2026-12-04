@@ -1,6 +1,6 @@
-// Session management for maintenance (Supabase version)
-const SUPABASE_URL = 'https://YOUR_PROJECT.supabase.co';
-const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
+﻿// Session management for maintenance (Supabase version)
+const SUPABASE_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxrd3R1dHVtdmR6ZXN1dmVzYndoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTYwMDEsImV4cCI6MjExMTczMjAwMX0.cELDAyEkCP0wATWCLMQdzlhba-92UgoVxGZNtdgOBGE';
 
 async function refreshSupabaseToken() {
   const refreshToken = localStorage.getItem('supabaseRefreshToken');

@@ -563,9 +563,4 @@ label {
   header h1 { font-size: 1.15rem; }
   .card { padding: 12px; }
   .form-grid { gap: 8px; }
-  .login-container { max-width: 100%; margin: 24px auto; padding: 24px 16px; }
-}
-
-@media (max-width: 430px) {
-  .login-container { max-width: 100%; margin: 32px auto; padding: 32px 20px; }
 }
