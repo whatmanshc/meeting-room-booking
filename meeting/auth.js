@@ -11,12 +11,12 @@ async function handleCredentialResponse(response) {
     const picture = payload.picture;
 
     if (!email || !email.endsWith('@shc.ac.th')) {
-      document.getElementById('loginMsg').textContent = 'âŒ à¸­à¸™à¸¸à¸à¸²à¸•à¹€à¸‰à¸žà¸²à¸°à¸šà¸±à¸à¸Šà¸µ @shc.ac.th à¹€à¸—à¹ˆà¸²à¸™à¸±à¹‰à¸™';
+      document.getElementById('loginMsg').textContent = '❌ อนุญาตเฉพาะบัญชี @shc.ac.th เท่านั้น';
       document.getElementById('loginMsg').className = 'status error';
       return;
     }
     if (/\d/.test(name || '')) {
-      document.getElementById('loginMsg').textContent = 'âŒ à¹„à¸¡à¹ˆà¸­à¸™à¸¸à¸à¸²à¸•à¹ƒà¸«à¹‰à¹€à¸‚à¹‰à¸²à¹ƒà¸Šà¹‰à¸‡à¸²à¸™à¸šà¸±à¸à¸Šà¸µà¸—à¸µà¹ˆà¸Šà¸·à¹ˆà¸­à¸¡à¸µà¸•à¸±à¸§à¹€à¸¥à¸‚';
+      document.getElementById('loginMsg').textContent = '❌ ไม่อนุญาตให้เข้าใช้งานบัญชีที่ชื่อมีตัวเลข';
       document.getElementById('loginMsg').className = 'status error';
       return;
     }
@@ -52,7 +52,7 @@ async function handleCredentialResponse(response) {
     showUserInfo(name, email);
     setTimeout(() => window.location.replace('index.html'), 500);
   } catch (err) {
-    document.getElementById('loginMsg').textContent = `âŒ à¹€à¸‚à¹‰à¸²à¸ªà¸¹à¹ˆà¸£à¸°à¸šà¸šà¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ: ${err.message}`;
+    document.getElementById('loginMsg').textContent = `❌ เข้าสู่ระบบไม่สำเร็จ: ${err.message}`;
     document.getElementById('loginMsg').className = 'status error';
   }
 }
@@ -119,7 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (new URLSearchParams(location.search).get('expired') === '1') {
     const msg = document.getElementById('loginMsg');
     if (msg) {
-      msg.textContent = 'à¹€à¸‹à¸ªà¸Šà¸±à¸™à¹€à¸”à¸´à¸¡à¸«à¸¡à¸”à¸­à¸²à¸¢à¸¸ à¸à¸£à¸¸à¸“à¸²à¹€à¸‚à¹‰à¸²à¸ªà¸¹à¹ˆà¸£à¸°à¸šà¸šà¹ƒà¸«à¸¡à¹ˆ';
+      msg.textContent = 'เซสชันเดิมหมดอายุ กรุณาเข้าสู่ระบบใหม่';
       msg.className = 'status error';
     }
   }
