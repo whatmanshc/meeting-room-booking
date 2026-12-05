@@ -1,0 +1,146 @@
+﻿<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>รายงานงานซ่อมบำรุงอาคารสถานที่</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjYyIiBoZWlnaHQ9IjYyIiByeD0iMTQiIGZpbGw9IiNmNWViZTEiLz48cGF0aCBkPSJNMTEgNTZWMjZsMjEtMTIgMjEgMTJ2MzB6IiBmaWxsPSIjZmZmOGYwIiBzdHJva2U9IiM4YjQ1MTMiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik03IDI3IDMyIDEybDI1IDE1IiBmaWxsPSJub25lIiBzdHJva2U9IiM4YjQ1MTMiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cmVjdCB4PSIyNiIgeT0iNDIiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxNCIgcng9IjIiIGZpbGw9IiM4YjQ1MTMiLz48cmVjdCB4PSIxNiIgeT0iMzEiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIHJ4PSIxLjUiIGZpbGw9IiNmZmQxNjYiIHN0cm9rZT0iIzhiNDUxMyIgc3Ryb2tlLXdpZHRoPSIyIi8+PHJlY3QgeD0iNDAiIHk9IjMxIiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiByeD0iMS41IiBmaWxsPSIjZmZkMTY2IiBzdHJva2U9IiM4YjQ1MTMiIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjE2IiB5PSI0NCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgcng9IjEuNSIgZmlsbD0iI2ZmZDE2NiIgc3Ryb2tlPSIjOGI0NTEzIiBzdHJva2Utd2lkdGg9IjIiLz48cmVjdCB4PSI0MCIgeT0iNDQiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIHJ4PSIxLjUiIGZpbGw9IiNmZmQxNjYiIHN0cm9rZT0iIzhiNDUxMyIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTQ2IDE4di02aDMuNXY3LjUiIGZpbGw9IiNjOThhNWIiIHN0cm9rZT0iIzhiNDUxMyIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=" />
+  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="preconnect" href="https://accounts.google.com" />
+  <link rel="preconnect" href="https://lkwtutumvdzesuvesbwh.supabase.co" />
+  <script src="line-out.js?v=4"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    .report-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px}
+    .report-filters label{display:block;font-size:.85rem;color:#6b4c3b;margin-bottom:4px;font-weight:600}
+    .report-filters input,.report-filters select{width:100%;padding:10px 12px;border:1px solid #d8c7b8;border-radius:10px;font:inherit;box-sizing:border-box;background:#fff}
+    .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+    .summary-card{background:#fff8f0;border:1px solid #ead9ca;border-radius:14px;padding:14px}
+    .summary-card .num{font-size:1.8rem;font-weight:800;color:#8b4513;line-height:1}
+    .summary-card .label{margin-top:6px;color:#6b4c3b;font-size:.9rem}
+    .report-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 4px}
+    .report-table-wrap{overflow:auto}
+    table.report-table{width:100%;border-collapse:collapse;min-width:1200px;font-size:.92rem}
+    table.report-table th,table.report-table td{border-bottom:1px solid #eadfd6;padding:10px 8px;vertical-align:top;text-align:left}
+    table.report-table th{background:#f8f1ea;color:#6b3a1f;position:sticky;top:0}
+    .muted{color:#7a6a60;font-size:.9rem}
+    .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:700}
+    .pill-open{background:#fff3cd;color:#8a5a00}.pill-progress{background:#dbeafe;color:#1d4ed8}.pill-done{background:#dcfce7;color:#166534}.pill-other{background:#f3e8e1;color:#6b4c3b}
+    .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px}
+    .mini-table{width:100%;border-collapse:collapse;font-size:.92rem}
+    .mini-table th,.mini-table td{padding:8px 6px;border-bottom:1px solid #eee2d8;text-align:left}
+    .mini-table th{color:#6b3a1f}
+    @media (max-width:700px){.summary-card .num{font-size:1.5rem}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-logo">
+      <img src="https://whatmanshc.github.io/meeting-room-booking/logo_small.png" alt="โลโก้โรงเรียน" />
+      <svg viewBox="0 0 64 64" role="img" aria-label="ไอคอนอาคารเรียน">
+        <rect x="2" y="2" width="60" height="60" rx="16" fill="#f5ebe1" />
+        <path d="M12 55V27l20-11 20 11v28z" fill="#fff8f0" stroke="#8b4513" stroke-width="2.5" stroke-linejoin="round" />
+        <path d="M9 28 32 15l23 13" fill="none" stroke="#8b4513" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        <rect x="27" y="43" width="10" height="12" rx="1.5" fill="#8b4513" />
+        <rect x="17" y="32" width="7" height="7" rx="1.2" fill="#ffd166" stroke="#8b4513" stroke-width="1.2" />
+        <rect x="40" y="32" width="7" height="7" rx="1.2" fill="#ffd166" stroke="#8b4513" stroke-width="1.2" />
+        <rect x="17" y="43" width="7" height="7" rx="1.2" fill="#ffd166" stroke="#8b4513" stroke-width="1.2" />
+        <rect x="40" y="43" width="7" height="7" rx="1.2" fill="#ffd166" stroke="#8b4513" stroke-width="1.2" />
+        <path d="M46 19v-6h3.5v7.5" fill="#c98a5b" stroke="#8b4513" stroke-width="1.6" stroke-linejoin="round" />
+      </svg>
+    </div>
+    <h1>📊 รายงานงานซ่อมบำรุงอาคารสถานที่</h1>
+    <p class="subtitle">สรุปงานแจ้งซ่อมสำหรับผู้ดูแลระบบ</p>
+    <div class="user-bar">
+      <span id="headerUserName"></span>
+      <a href="index.html" class="btn btn-secondary btn-sm">🛠️ หน้าจัดการ</a>
+      <a href="admin-console.html" class="btn btn-secondary btn-sm">🔐 Admin console</a>
+      <button id="headerSignOut" class="btn btn-secondary btn-sm hidden" type="button">ออกจากระบบ</button>
+    </div>
+  </header>
+  <main>
+    <p id="connStatus" class="status">กำลังเชื่อมต่อฐานข้อมูล...</p>
+
+    <section id="loginView" class="hidden">
+      <div class="login-container card">
+        <h2>เข้าสู่ระบบ</h2>
+        <p class="hint">หน้านี้สำหรับ <strong>admin</strong> เท่านั้น</p>
+        <p id="loginMsg" class="status"></p>
+        <div id="g_id_onload"
+             data-client_id="1083917668843-6mbdkj7h7qs38h1mur3vbh3fbde2jh0t.apps.googleusercontent.com"
+             data-callback="handleCredentialResponse"
+             data-auto_prompt="false"></div>
+        <div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline" data-text="signin_with" data-shape="rectangular" data-logo_alignment="left"></div>
+      </div>
+    </section>
+
+    <section id="deniedView" class="card hidden">
+      <h2>ไม่มีสิทธิ์เข้าหน้านี้</h2>
+      <p class="hint">หน้านี้ใช้ได้เฉพาะ admin ระบบอาคารสถานที่เท่านั้น</p>
+      <p><a class="btn btn-secondary" href="index.html">กลับหน้าหลัก</a></p>
+    </section>
+
+    <section id="reportView" class="hidden">
+      <div class="card">
+        <div class="list-header">
+          <h2>ตัวกรองรายงาน</h2>
+          <div class="report-actions">
+            <button id="btnRefresh" class="btn btn-secondary btn-sm" type="button">รีเฟรช</button>
+            <button id="btnExport" class="btn btn-primary btn-sm" type="button">Export CSV</button>
+          </div>
+        </div>
+        <div class="report-filters">
+          <div><label for="fFrom">ตั้งแต่วันที่</label><input id="fFrom" type="date" /></div>
+          <div><label for="fTo">ถึงวันที่</label><input id="fTo" type="date" /></div>
+          <div><label for="fStatus">สถานะ</label><select id="fStatus"><option value="">ทั้งหมด</option></select></div>
+          <div><label for="fBuilding">อาคาร</label><select id="fBuilding"><option value="">ทั้งหมด</option></select></div>
+          <div><label for="fCategory">หมวด</label><select id="fCategory"><option value="">ทั้งหมด</option></select></div>
+          <div><label for="fQ">ค้นหา</label><input id="fQ" type="search" placeholder="เลขงาน / ผู้แจ้ง / ห้อง / รายละเอียด" /></div>
+        </div>
+        <p id="reportMeta" class="muted"></p>
+        <div class="summary-grid">
+          <div class="summary-card"><div class="num" id="sumTotal">0</div><div class="label">งานทั้งหมด</div></div>
+          <div class="summary-card"><div class="num" id="sumOpen">0</div><div class="label">รับเรื่อง</div></div>
+          <div class="summary-card"><div class="num" id="sumProgress">0</div><div class="label">กำลังซ่อม</div></div>
+          <div class="summary-card"><div class="num" id="sumDone">0</div><div class="label">เสร็จ</div></div>
+          <div class="summary-card"><div class="num" id="sumOther">0</div><div class="label">ยกเลิก/รอเคลม/รอเบิก</div></div>
+          <div class="summary-card"><div class="num" id="sumOverdue">0</div><div class="label">งานค้างเกิน 7 วัน</div></div>
+          <div class="summary-card"><div class="num" id="sumAvg">-</div><div class="label">เวลาซ่อมเฉลี่ย (วัน)</div></div>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="card">
+          <h2>สรุปตามอาคาร</h2>
+          <div class="report-table-wrap"><table class="mini-table"><thead><tr><th>อาคาร</th><th>ทั้งหมด</th><th>ค้าง</th><th>เสร็จ</th></tr></thead><tbody id="byBuilding"></tbody></table></div>
+        </div>
+        <div class="card">
+          <h2>สรุปตามหมวด</h2>
+          <div class="report-table-wrap"><table class="mini-table"><thead><tr><th>หมวด</th><th>ทั้งหมด</th><th>ค้าง</th><th>เสร็จ</th></tr></thead><tbody id="byCategory"></tbody></table></div>
+        </div>
+        <div class="card">
+          <h2>สรุปตามความเร่งด่วน</h2>
+          <div class="report-table-wrap"><table class="mini-table"><thead><tr><th>ความเร่งด่วน</th><th>จำนวน</th></tr></thead><tbody id="byUrgency"></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="list-header">
+          <h2>รายละเอียดงาน</h2>
+          <span id="tableCount" class="muted"></span>
+        </div>
+        <div class="report-table-wrap">
+          <table class="report-table">
+            <thead><tr>
+              <th>รหัส</th><th>วันที่แจ้ง</th><th>ผู้แจ้ง</th><th>อีเมล</th><th>เบอร์</th><th>อาคาร</th><th>ชั้น</th><th>ห้อง/สถานที่</th><th>หมวด</th><th>รายการ</th><th>รายละเอียด</th><th>ความเร่งด่วน</th><th>สถานะ</th><th>วันที่อัปเดต</th><th>วันที่ปิดงาน</th><th>เวลาที่ใช้ (วัน)</th>
+            </tr></thead>
+            <tbody id="reportRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="reports.js?v=1"></script>
+</body>
+</html>
