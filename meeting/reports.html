@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="line-out.js?v=4"></script>
+  <script src="session.js?v=7"></script>
+  <title>รายงาน — ระบบจองห้องประชุม</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="/meeting-room-booking/emc-theme.css?v=3" />
+  <link rel="stylesheet" href="nav.css?v=1" />
+  <style>
+    .stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:16px; }
+    .stat { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px; }
+    .stat span { display:block; color:var(--muted); font-size:.9rem; margin-bottom:4px; }
+    .stat strong { font-size:1.6rem; color:var(--primary); }
+    .table-wrap { overflow-x:auto; }
+    .report-table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    .report-table th, .report-table td { padding:8px 10px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap; }
+    .report-table th { color:var(--muted); font-weight:600; }
+  </style>
+  <link rel="icon" type="image/png" href="/meeting-room-booking/favicon.png" />
+</head>
+<body>
+  <header>
+    <div class="header-logo"><img src="logo_small.png" alt="โลโก้โรงเรียนน" /></div>
+    <h1>📊 รายงาน</h1>
+    <p class="subtitle">รายงานการใช้งานห้อง · ระบบจองห้องประชุม</p>
+    <div class="user-bar">
+      <span id="headerUserName"></span>
+      <a href="../home.html" class="btn-nav" id="homeLink" aria-label="กลับสู่ระบบโรงเรียนน" title="กลับสู่ระบบโรงเรียนน">🏠 <span class="home-text">ระบบโรงเรียนน</span></a>
+      <div class="nav-sep"></div>
+      <a href="index.html" class="btn-nav">← หน้าจอง</a>
+      <a id="adminLink" href="admin.html" class="btn-nav">🛠️ จัดการ</a>
+      <div class="nav-sep"></div>
+      <button id="headerSignOut" class="btn-nav">ออกจากระบบ</button>
+    </div>
+  </header>
+  <main>
+    <p id="connStatus" class="status" role="status" aria-live="polite">กำลังเชื่อมต่อฐานข้อมูล...</p>
+    <section class="card">
+      <div class="list-header"><h2>🔍 ตัวกรอง</h2></div>
+      <form id="reportFilters" class="form-grid">
+        <div class="field"><label for="fFrom">วันที่จาก</label><input id="fFrom" type="date" /></div>
+        <div class="field"><label for="fTo">วันที่ถึง</label><input id="fTo" type="date" /></div>
+        <div class="field"><label for="fRoom">ห้อง</label><select id="fRoom"><option value="">ทั้งหมด</option></select></div>
+        <div class="field"><label for="fGroup">กลุ่มเป้าหมาย</label><select id="fGroup"><option value="">ทั้งหมด</option></select></div>
+        <div class="field"><label for="fQ">ค้นหา</label><input id="fQ" type="text" placeholder="ชื่อผู้จอง / วัตถุประสงค์ / อุปกรณ์" /></div>
+        <div class="field" style="justify-content:flex-end; flex-direction:row; flex-wrap:wrap; gap:8px">
+          <button type="button" class="btn btn-secondary" id="btnLoad">โหลด</button>
+          <button type="button" class="btn btn-ghost" id="btnExport">Export CSV</button>
+        </div>
+      </form>
+    </section>
+    <section class="card" id="summaryCard" hidden>
+      <div class="list-header"><h2>📊 สรุป</h2></div>
+      <div class="stat-grid" id="summaryGrid"></div>
+    </section>
+    <section class="card">
+      <div class="list-header">
+        <h2>📋 รายละเอียด</h2>
+        <button id="tabDetail" class="btn btn-small">รายละเอียด</button>
+        <button id="tabRoom" class="btn btn-small">ตามห้อง</button>
+      </div>
+      <div id="detailTableWrap">
+        <div class="table-wrap">
+          <table id="reportTable" class="report-table">
+            <thead><tr><th>วันที่</th><th>เวลาเริ่ม</th><th>เวลาสิ้นสุด</th><th>ห้อง</th><th>ผู้จอง</th><th>จำนวนคน</th><th>กลุ่มเป้าหมาย</th><th>อุปกรณ์</th><th>วัตถุประสงค์</th><th>วันที่ส่ง</th></tr></thead>
+            <tbody id="reportTableBody"><tr><td colspan="10" class="empty">กำลังโหลด...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="roomSummaryWrap" hidden>
+        <div class="table-wrap">
+          <table id="roomTable" class="report-table">
+            <thead><tr><th>ห้อง</th><th>จำนวนครั้ง</th><th>ชั่วโมงรวม</th><th>ผู้เข้าร่วมเฉลี่ย</th></tr></thead>
+            <tbody id="roomTableBody"><tr><td colspan="4" class="empty">ยังไม่มีข้อมูล</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <p class="footer-note">รายงานอ่านเท่านั้น (admin/editor) — ข้อมูลจาก meeting-api action list</p>
+  </main>
+  <script>
+    (function () {
+      'use strict';
+      var SUPABASE_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co';
+      var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxrd3R1dHVtdmR6ZXN1dmVzYndoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTYwMDEsImV4cCI6MjExMTczMjAwMX0.cELDAyEkCP0wATWCLMQdzlhba-92UgoVxGZNtdgOBGE';
+      var API_URL = SUPABASE_URL + '/functions/v1/meeting-api';
+      function $(id) { return document.getElementById(id); }
+      function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+      function txt(v) { return v == null ? '' : String(v); }
+      function timePart(v) { var s = txt(v); return s ? s.slice(0, 5) : '-'; }
+      function datePart(v) { var s = txt(v); return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : (s ? s.slice(0, 10) : '-'); }
+      function thDate(v) { if (!v) return '-'; var d = new Date(v); if (isNaN(d.getTime())) return txt(v).slice(0, 10); return new Date(d.getTime() + 7 * 3600 * 1000).toISOString().slice(0, 10); }
+      function hoursBetween(a, b) { var pa = a ? a.split(':') : [0, 0]; var pb = b ? b.split(':') : [0, 0]; var da = parseInt(pa[0], 10) * 60 + (parseInt(pa[1], 10) || 0); var db = parseInt(pb[0], 10) * 60 + (parseInt(pb[1], 10) || 0); return (db - da) / 60; }
+      function setConn(t) { var el = $('connStatus'); el.textContent = t; el.className = 'status'; }
+      async function getToken() {
+        if (window.getApiToken) { var t = await window.getApiToken(); if (t) return t; }
+        var t = localStorage.getItem('supabaseAccessToken');
+        if (t) return t;
+        throw new Error('NO_TOKEN');
+      }
+      async function rpcAdminList() {
+        var token = await getToken();
+        if (!token) throw new Error('NO_TOKEN');
+        var res = await fetch(SUPABASE_URL + '/rest/v1/rpc/meeting_admin_list', { method: 'POST', headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }, body: '{}' });
+        if (!res.ok) { var e = await res.json().catch(function () { return {}; }); throw new Error((e && e.message) || 'FORBIDDEN'); }
+        return res.json();
+      }
+      async function fetchBookings() {
+        var token = await getToken();
+        if (!token) throw new Error('NO_TOKEN');
+        var res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ action: 'list' }) });
+        var data = await res.json();
+        if (!data.ok) throw new Error((data.error && data.error.message) || 'โหลดข้อมูลไม่สำเร็จ');
+        return data.data;
+      }
+      function applyFilters(rows) {
+        var fFrom = $('fFrom').value, fTo = $('fTo').value, room = $('fRoom').value, group = $('fGroup').value, q = $('fQ').value.trim().toLowerCase();
+        return rows.filter(function (r) {
+          if (fFrom && datePart(r.date) < fFrom) return false;
+          if (fTo && datePart(r.date) > fTo) return false;
+          if (room && txt(r.room) !== room) return false;
+          if (group && txt(r.target_group) !== group) return false;
+          if (q) {
+            var hay = [txt(r.booker_name), txt(r.email), txt(r.phone), txt(r.equipment), txt(r.purpose)].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+      function summaryStats(rows) {
+        var count = rows.length;
+        var totalHours = 0;
+        var rooms = {};
+        var attendeesSum = 0;
+        rows.forEach(function (r) {
+          totalHours += hoursBetween(r.start_time, r.end_time);
+          if (!rooms[r.room]) rooms[r.room] = { count: 0, hours: 0, att: 0 };
+          rooms[r.room].count++;
+          rooms[r.room].hours += hoursBetween(r.start_time, r.end_time);
+          var a = parseInt(txt(r.attendees).replace(/\D/g, '') || '0', 10) || 0;
+          rooms[r.room].att += a;
+          attendeesSum += a;
+        });
+        var avgAttendees = count ? Math.round(attendeesSum / count) : 0;
+        var topRoom = null;
+        Object.keys(rooms).forEach(function (k) { if (!topRoom || rooms[k].count > rooms[topRoom].count || (rooms[k].count === rooms[topRoom].count && rooms[k].hours > rooms[topRoom].hours)) topRoom = k; });
+        return [
+          ['จำนวนการจอง', String(count)],
+          ['ชั่วโมงรวม', (Math.round(totalHours * 10) / 10) + ' ชม.'],
+          ['จำนวนห้อง', String(Object.keys(rooms).length)],
+          ['จำนวนผู้เข้าร่วมเฉลี่ย', String(avgAttendees)],
+          ['ห้องที่ใช้มากที่สุด', topRoom || '-']
+        ];
+      }
+      function renderSummary(stats) {
+        var el = $('summaryGrid');
+        el.innerHTML = stats.map(function (s) { return '<div class="stat"><span>' + esc(s[0]) + '</span><strong>' + esc(s[1]) + '</strong></div>'; }).join('');
+        $('summaryCard').hidden = false;
+      }
+      function renderDetail(rows) {
+        var tbody = $('reportTableBody');
+        if (!rows || !rows.length) { tbody.innerHTML = '<tr><td colspan="10" class="empty">ไม่มีข้อมูล</td></tr>'; return; }
+        tbody.innerHTML = rows.map(function (r) {
+          return '<tr>' +
+            '<td>' + esc(thDate(r.date)) + '</td>' +
+            '<td>' + esc(timePart(r.start_time)) + '</td>' +
+            '<td>' + esc(timePart(r.end_time)) + '</td>' +
+            '<td>' + esc(txt(r.room)) + '</td>' +
+            '<td>' + esc(txt(r.booker_name || r.bookerName || '')) + '</td>' +
+            '<td>' + esc(txt(r.attendees)) + '</td>' +
+            '<td>' + esc(txt(r.target_group)) + '</td>' +
+            '<td>' + esc(txt(r.equipment)) + '</td>' +
+            '<td>' + esc(txt(r.purpose)) + '</td>' +
+            '<td>' + esc(thDate(r.created_at)) + '</td>' +
+            '</tr>';
+        }).join('');
+      }
+      function renderRoomSummary(rows) {
+        var tbody = $('roomTableBody');
+        var map = {};
+        rows.forEach(function (r) {
+          if (!map[r.room]) map[r.room] = { count: 0, hours: 0, att: 0 };
+          map[r.room].count++;
+          map[r.room].hours += hoursBetween(r.start_time, r.end_time);
+          map[r.room].att += parseInt(txt(r.attendees).replace(/\D/g, '') || '0', 10) || 0;
+        });
+        var keys = Object.keys(map);
+        if (!keys.length) { tbody.innerHTML = '<tr><td colspan="4" class="empty">ยังไม่มีข้อมูล</td></tr>'; return; }
+        tbody.innerHTML = keys.map(function (k) { return '<tr><td>' + esc(k) + '</td><td>' + map[k].count + '</td><td>' + (Math.round(map[k].hours * 10) / 10) + ' ชม.</td><td>' + (map[k].att ? Math.round(map[k].att / map[k].count) : 0) + '</td></tr>'; }).join('');
+      }
+      function csvCell(v) {
+        var s = txt(v);
+        if (/[",\r\n]/.test(s)) { return '"' + s.replace(/"/g, '""') + '"'; }
+        return s;
+      }
+      function buildCsv(rows) {
+        var headers = ['รหัสการจอง', 'วันที่', 'เวลาเริ่ม', 'เวลาสิ้นสุด', 'ช่วงเวลา', 'ห้อง', 'ผู้จอง', 'อีเมล', 'เบอร์โทร', 'จำนวนคน', 'กลุ่มเป้าหมาย', 'อุปกรณ์', 'วัตถุประสงค์', 'วันที่ส่ง'];
+        var lines = [headers.join(',')];
+        rows.forEach(function (r) {
+          lines.push([
+            csvCell(r.booking_id || r.id || ''),
+            csvCell(datePart(r.date)),
+            csvCell(timePart(r.start_time)),
+            csvCell(timePart(r.end_time)),
+            csvCell(timePart(r.start_time) + '–' + timePart(r.end_time)),
+            csvCell(txt(r.room)),
+            csvCell(txt(r.booker_name || r.bookerName || '')),
+            csvCell(txt(r.email)),
+            csvCell(txt(r.phone)),
+            csvCell(txt(r.attendees)),
+            csvCell(txt(r.target_group)),
+            csvCell(txt(r.equipment)),
+            csvCell(txt(r.purpose)),
+            csvCell(thDate(r.created_at))
+          ].join(','));
+        });
+        return lines.join('\r\n');
+      }
+      function exportCsv() {
+        filteredRows = applyFilters(allRows);
+        var csv = '\uFEFF' + buildCsv(filteredRows);
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'meeting-bookings-report-' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+      var allRows = [];
+      var filteredRows = [];
+      async function loadReports() {
+        try {
+          var data = await fetchBookings();
+          allRows = data || [];
+          filteredRows = applyFilters(allRows);
+          // populate room/group dropdowns from all rows
+          var selRoom = $('fRoom');
+          selRoom.innerHTML = '<option value="">ทั้งหมด</option>' + Array.from(new Set(allRows.map(function (r) { return txt(r.room); }).filter(Boolean))).map(function (r) { return '<option value="' + esc(r) + '">' + esc(r) + '</option>'; }).join('');
+          var selGroup = $('fGroup');
+          selGroup.innerHTML = '<option value="">ทั้งหมด</option>' + Array.from(new Set(allRows.map(function (r) { return txt(r.target_group); }).filter(Boolean))).map(function (r) { return '<option value="' + esc(r) + '">' + esc(r) + '</option>'; }).join('');
+          renderSummary(summaryStats(filteredRows));
+          renderDetail(filteredRows);
+          renderRoomSummary(filteredRows);
+          setConn('เชื่อมต่อแล้ว • แสดง ' + filteredRows.length + ' รายการ');
+        } catch (e) {
+          setConn('เชื่อมต่อไม่ได้: ' + (e.message || 'unknown'));
+        }
+      }
+      document.getElementById('btnLoad').addEventListener('click', loadReports);
+      document.getElementById('btnExport').addEventListener('click', exportCsv);
+      document.getElementById('tabDetail').addEventListener('click', function () { $('detailTableWrap').style.display = 'block'; $('roomSummaryWrap').style.display = 'none'; });
+      document.getElementById('tabRoom').addEventListener('click', function () { $('detailTableWrap').style.display = 'none'; $('roomSummaryWrap').style.display = 'block'; });
+      (async function () {
+        try { await rpcAdminList(); } catch (e) { window.location.replace('index.html'); return; }
+        loadReports();
+      })();
+      // fill header username and sign-out handler
+      (function () {
+        var el = $('headerUserName');
+        if (el) el.textContent = localStorage.getItem('userName') || '';
+        var btn = $('headerSignOut');
+        if (btn) btn.addEventListener('click', function () {
+          ['userEmail', 'userName', 'userPicture', 'googleCredential', 'supabaseAccessToken', 'supabaseRefreshToken', 'supabaseExpiresAt', 'isLoggedIn'].forEach(function (k) { localStorage.removeItem(k); });
+          window.location.href = 'login.html';
+        });
+      })();
+    })();
+  </script>
+</body>
+</html>

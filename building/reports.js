@@ -226,6 +226,7 @@
       status: $('fStatus').value || '',
       building: $('fBuilding').value || '',
       category: $('fCategory').value || '',
+      urgency: $('fUrgency').value || '',
       q: norm($('fQ').value || '')
     };
   }
@@ -237,6 +238,7 @@
     if (f.status && statusOf(r) !== f.status) return false;
     if (f.building && String(r.building || '').trim() !== f.building) return false;
     if (f.category && String(r.category || '').trim() !== f.category) return false;
+    if (f.urgency && String(r.urgency || '').trim() !== f.urgency) return false;
     if (f.q) {
       var hay = [r.request_id, r.requester_name, r.requester_email, r.phone, r.building, r.floor, r.room, r.location, r.category, r.item, r.detail, r.urgency, r.status].map(function (v) { return norm(v); }).join(' ');
       if (hay.indexOf(f.q) < 0) return false;
@@ -353,7 +355,7 @@
 
     var tbody = $('reportRows');
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="16" class="muted">ไม่พบข้อมูลตามตัวกรอง</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="18" class="muted">ไม่พบข้อมูลตามตัวกรอง</td></tr>';
       return;
     }
     tbody.innerHTML = rows.map(function (r) {
@@ -373,6 +375,8 @@
         '<td>' + esc(r.detail || '') + '</td>' +
         '<td>' + esc(r.urgency || '') + '</td>' +
         '<td>' + pill(statusOf(r)) + '</td>' +
+        '<td>' + esc(r.assignee || '') + '</td>' +
+        '<td>' + esc(r.note || '') + '</td>' +
         '<td>' + esc(fmtDate(r.updated_at)) + '</td>' +
         '<td>' + esc(fmtDate(close)) + '</td>' +
         '<td>' + (dur == null ? '-' : dur.toFixed(1)) + '</td>' +
@@ -403,7 +407,7 @@
     var rows = ALL.filter(function (r) { return matchRow(r, f); }).sort(function (a, b) {
       return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
     });
-    var header = ['รหัสงาน','วันที่แจ้ง','เวลาแจ้ง','ผู้แจ้ง','อีเมล','เบอร์โทร','อาคาร','ชั้น','ห้อง/สถานที่','หมวด','รายการ','รายละเอียด','ความเร่งด่วน','สถานะ','วันที่อัปเดต','วันที่ปิดงาน(ประมาณ)','เวลาถึงปิดงาน(วัน)'];
+    var header = ['รหัสงาน','วันที่แจ้ง','เวลาแจ้ง','ผู้แจ้ง','อีเมล','เบอร์โทร','อาคาร','ชั้น','ห้อง/สถานที่','หมวด','รายการ','รายละเอียด','ความเร่งด่วน','สถานะ','ผู้รับผิดชอบ','หมายเหตุ','วันที่อัปเดต','วันที่ปิดงาน(ประมาณ)','เวลาถึงปิดงาน(วัน)'];
     var lines = [header.map(csvEscape).join(',')];
     rows.forEach(function (r) {
       var close = closedAt(r);
@@ -423,6 +427,8 @@
         r.detail || '',
         r.urgency || '',
         statusOf(r),
+        r.assignee || '',
+        r.note || '',
         isoDateTime(r.updated_at),
         close ? isoDateTime(close) : '',
         dur == null ? '' : dur.toFixed(2)
@@ -458,6 +464,7 @@
     fillSelect('fStatus', statuses, true);
     fillSelect('fBuilding', unique(ALL.map(function (r) { return r.building; })), true);
     fillSelect('fCategory', unique(ALL.map(function (r) { return r.category; })), true);
+    fillSelect('fUrgency', unique(ALL.map(function (r) { return r.urgency; })), true);
 
     // v1: no per-row audit fetch (N+1). closed date falls back to updated_at for done/other rows.
     AUDIT = {};
@@ -466,7 +473,7 @@
   }
 
   function bind() {
-    ['fFrom','fTo','fStatus','fBuilding','fCategory','fQ'].forEach(function (id) {
+    ['fFrom','fTo','fStatus','fBuilding','fCategory','fUrgency','fQ'].forEach(function (id) {
       var el = $(id);
       if (!el) return;
       var evt = el.tagName === 'SELECT' || el.type === 'date' ? 'change' : 'input';
