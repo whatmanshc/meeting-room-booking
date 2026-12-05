@@ -7,6 +7,7 @@
   <title>Admin console — ระบบงานซ่อมบำรุง</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="/meeting-room-booking/emc-theme.css?v=3" />
+  <link rel="stylesheet" href="nav.css?v=1" />
   <style>
     .stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-bottom:16px; }
     .stat { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px; }
@@ -23,11 +24,12 @@
     <p class="subtitle">จัดการสิทธิ์ผู้ดูแล · ระบบงานซ่อมบำรุง</p>
     <div class="user-bar">
       <span id="headerUserName"></span>
-      <a href="index.html" class="btn btn-secondary" style="padding:6px 12px;font-size:.85rem;">← หน้าจัดการ</a>
-      <a href="../home.html" class="btn btn-secondary" style="padding:6px 12px;font-size:.85rem;">หน้าหลัก</a>
-      <a id="adminConsoleLink" href="admin-console.html" class="btn btn-secondary" style="padding:6px 12px;font-size:.85rem;">🔐 Admin console</a>
-      <a id="adminLink" href="admin-maintenance.html" class="btn btn-secondary" style="padding:6px 12px;font-size:.85rem;">🛠️ จัดการ</a>
-      <button id="headerSignOut" class="btn btn-secondary" style="padding:6px 12px;font-size:.85rem;">ออกจากระบบ</button>
+      <a href="../home.html" class="btn-nav" id="homeLink" aria-label="กลับสู่ระบบโรงเรียน" title="กลับสู่ระบบโรงเรียน">🏠 <span class="home-text">ระบบโรงเรียน</span></a>
+      <div class="nav-sep"></div>
+      <a href="index.html" class="btn-nav">← หน้าจัดการ</a>
+      <a id="adminLink" href="admin-maintenance.html" class="btn-nav">🛠️ จัดการ</a>
+      <div class="nav-sep"></div>
+      <button id="headerSignOut" class="btn-nav">ออกจากระบบ</button>
     </div>
   </header>
   <main>

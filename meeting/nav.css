@@ -1,0 +1,56 @@
+/* nav.css — แถบเมนู user-bar สำหรับระบบ meeting / maintenance-new */
+/* Ghost-style nav buttons (.btn-nav) แทน inline style; dividers .nav-sep */
+
+.btn-nav {
+  display: inline-block;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  font-family: inherit;
+  color: var(--muted, #9a9a9a);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.btn-nav:hover {
+  color: var(--text, inherit);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.nav-sep {
+  width: 1px;
+  height: 1.2em;
+  background: var(--border, #444);
+  margin: 0 10px;
+  flex: none;
+}
+
+/* ≤640px: override media query ของ style.css (specificity สูงกว่า) */
+@media (max-width: 640px) {
+  header .user-bar {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  header .user-bar > span#headerUserName {
+    display: block;
+    width: 100%;
+    text-align: left;
+  }
+  header .user-bar .btn-nav {
+    width: auto;
+    max-width: 100%;
+  }
+  header .user-bar #headerSignOut {
+    width: 100%;
+  }
+  .nav-sep {
+    display: none;
+  }
+  .btn-nav .home-text {
+    display: none;
+  }
+}
