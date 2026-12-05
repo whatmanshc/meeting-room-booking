@@ -18,6 +18,9 @@
     .report-table { width:100%; border-collapse:collapse; font-size:.9rem; }
     .report-table th, .report-table td { padding:8px 10px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap; }
     .report-table th { color:var(--muted); font-weight:600; }
+    .report-actions { display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:16px; padding-top:16px; border-top:1px solid var(--border); }
+    .report-actions .btn { min-width:132px; justify-content:center; display:inline-flex; align-items:center; gap:6px; }
+    @media (max-width:640px) { .report-actions .btn { flex:1 1 160px; } }
   </style>
   <link rel="icon" type="image/png" href="/meeting-room-booking/favicon.png" />
 </head>
@@ -46,11 +49,11 @@
         <div class="field"><label for="fRoom">ห้อง</label><select id="fRoom"><option value="">ทั้งหมด</option></select></div>
         <div class="field"><label for="fGroup">กลุ่มเป้าหมาย</label><select id="fGroup"><option value="">ทั้งหมด</option></select></div>
         <div class="field"><label for="fQ">ค้นหา</label><input id="fQ" type="text" placeholder="ชื่อผู้จอง / วัตถุประสงค์ / อุปกรณ์" /></div>
-        <div class="field" style="justify-content:flex-end; flex-direction:row; flex-wrap:wrap; gap:8px">
-          <button type="button" class="btn btn-secondary" id="btnLoad">โหลด</button>
-          <button type="button" class="btn btn-ghost" id="btnExport">Export CSV</button>
-        </div>
       </form>
+      <div class="report-actions">
+        <button type="button" class="btn btn-primary" id="btnLoad">อัปเดต</button>
+        <button type="button" class="btn btn-secondary" id="btnExport">Export CSV</button>
+      </div>
     </section>
     <section class="card" id="summaryCard" hidden>
       <div class="list-header"><h2>📊 สรุป</h2></div>
