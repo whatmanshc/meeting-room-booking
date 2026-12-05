@@ -1,7 +1,30 @@
-﻿const API_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co/functions/v1/maintenance-api';
+const API_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co/functions/v1/maintenance-api';
 
-function apiToken() {
-  return Promise.resolve(localStorage.getItem('googleCredential') || '');
+async function apiToken() {
+  if (window.getApiToken) {
+    return await window.getApiToken();
+  }
+  return localStorage.getItem('googleCredential') || '';
+}
+
+function clearMaintenanceSessionClient() {
+  ['userEmail', 'userName', 'userPicture', 'googleCredential', 'supabaseAccessToken', 'supabaseRefreshToken', 'supabaseExpiresAt', 'isLoggedIn'].forEach(function(k) { localStorage.removeItem(k); });
+}
+function redirectExpired() {
+  if (!window.__lineLeaving) window.location.replace('login.html?expired=1');
+}
+async function checkApiError_(response, data) {
+  if (response && response.status === 401 && data && typeof data === 'object') {
+    const code = (data.error && data.error.code) || data.code || '';
+    if (code === 'SESSION_EXPIRED' || code === 'UNAUTHORIZED') {
+      clearMaintenanceSessionClient();
+      redirectExpired();
+      throw new Error('SESSION_EXPIRED');
+    }
+    if (code === 'ACCOUNT_NOT_ALLOWED') {
+      throw new Error('บัญชีไม่มีสิทธิ์');
+    }
+  }
 }
 
 var maintenanceForm = document.getElementById('maintenanceForm');
@@ -78,6 +101,7 @@ async function fetchMaintRows_() {
     body: JSON.stringify({ action: 'list' }),
   });
   const data = await response.json();
+  await checkApiError_(response, data);
   if (!data?.ok) throw new Error(data?.error?.message || 'Failed to load');
   return Array.isArray(data.data) ? data.data : [];
 }
@@ -103,6 +127,7 @@ function loadMaintenance() {
     renderMaintenanceList();
     if (connStatus) { connStatus.textContent = 'เชื่อมต่อข้อมูลแล้ว'; connStatus.className = 'status success'; }
   }).catch(function(err) {
+    if (err.message === 'SESSION_EXPIRED') return;
     if (maintList) maintList.innerHTML = '<p class="empty">โหลดข้อมูลไม่สำเร็จ: ' + escapeHtml(err.message) + '</p>';
     if (connStatus) { connStatus.textContent = 'เชื่อมต่อไม่ได้: ' + err.message; connStatus.className = 'status error'; }
   });
@@ -152,6 +177,7 @@ async function supabaseRequest(action, payload) {
     body,
   });
   const result = await response.json();
+  await checkApiError_(response, result);
   if (!response.ok) {
     const err = new Error(result.error?.message || 'Request failed');
     err.code = result.error?.code || 'UNKNOWN';

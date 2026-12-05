@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -39,6 +39,12 @@
            data-logo_alignment="left">
       </div>
       <p id="loginMsg" class="status"></p>
+      <script>
+        if (new URLSearchParams(location.search).get('expired') === '1') {
+          document.getElementById('loginMsg').textContent = 'เซสชันเดิมหมดอายุ กรุณาเข้าสู่ระบบใหม่';
+          document.getElementById('loginMsg').className = 'status error';
+        }
+      </script>
     </div>
 
     <div id="userInfo" style="display:none;">

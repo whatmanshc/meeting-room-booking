@@ -37,7 +37,7 @@
       },
       body: payload ? JSON.stringify(payload) : '{}'
     });
-    if (!res.ok) { var err = await res.json().catch(function () { return {}; }); var e = new Error((err && err.message) || ('HTTP ' + res.status)); e.code = (err && err.code) || ('HTTP_' + res.status); throw e; }
+    if (!res.ok) { var err = await res.json().catch(function () { return {}; }); var e = new Error((err && err.message) || ('HTTP ' + res.status)); e.code = (err && err.code) || ('HTTP_' + res.status); e.status = res.status; throw e; }
     return res.json();
   }
   function validEmail(email) { return /^[^@\s]+@shc[.]ac[.]th$/.test(email) && !/\d/.test(email.split('@')[0]); }
@@ -65,7 +65,10 @@
       $('app').classList.remove('hidden');
     } catch (err) {
       var msg = mapError(err);
-      if (err.code === 'FORBIDDEN' || err.status === 401 || msg === 'ไม่มีสิทธิ์ (เฉพาะ admin)') {
+      if (err.status === 401) {
+        ['userEmail', 'userName', 'userPicture', 'googleCredential', 'supabaseAccessToken', 'supabaseRefreshToken', 'supabaseExpiresAt', 'isLoggedIn'].forEach(function (k) { localStorage.removeItem(k); });
+        if (!window.__lineLeaving) window.location.replace('login.html?expired=1');
+      } else if (err.code === 'FORBIDDEN' || msg === 'ไม่มีสิทธิ์ (เฉพาะ admin)') {
         window.location.replace('index.html');
       } else {
         setConn('เชื่อมต่อข้อมูลไม่ได้: ' + msg, 'error');

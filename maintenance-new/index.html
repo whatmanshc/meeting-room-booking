@@ -75,9 +75,14 @@
   <footer><p>ข้อมูลจัดเก็บใน Supabase (หลัก) และ Google Sheet (สำรอง)</p></footer>
 
   <script>
-    if (!window.__lineLeaving && (localStorage.getItem('isLoggedIn') !== 'true' || !localStorage.getItem('googleCredential'))) {
-      window.location.href = 'login.html';
-    }
+    (function () {
+      const hasSupabaseSession = localStorage.getItem('isLoggedIn') === 'true'
+        && !!localStorage.getItem('supabaseRefreshToken')
+        && !!localStorage.getItem('supabaseAccessToken');
+      if (!window.__lineLeaving && !hasSupabaseSession) {
+        window.location.replace('login.html?expired=1');
+      }
+    })();
   </script>
   <script>
     // Inline dropdown handler to ensure it works regardless of cache
@@ -99,7 +104,7 @@
       if (wt) { wt.addEventListener('change', updateSubType); updateSubType(); }
     })();
   </script>
-  <script src="session.js?v=6"></script>
+  <script src="session.js?v=7"></script>
   <script>
     (async function () {
       try {
@@ -120,6 +125,6 @@
       } catch (e) {}
     })();
   </script>
-  <script src="maintenance.js?v=16"></script>
+  <script src="maintenance.js?v=17"></script>
 </body>
 </html>
