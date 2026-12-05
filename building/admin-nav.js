@@ -1,4 +1,4 @@
-/* Admin quick nav: full menu for building admins, themed to the site.
+/* Admin quick nav: compact segmented toolbar for building admins.
    No "ระบบโรงเรียน" button on this system by request. */
 (function () {
   'use strict';
@@ -11,15 +11,32 @@
   ];
 
   function $(id) { return document.getElementById(id); }
+  function currentFile() {
+    var p = location.pathname.split('/').pop();
+    return p || 'index.html';
+  }
+  function currentView() {
+    try { return new URLSearchParams(location.search).get('view') || ''; } catch (e) { return ''; }
+  }
+  function isActive(href) {
+    var file = href.split('?')[0];
+    if (file !== currentFile()) return false;
+    if (href.indexOf('view=user') >= 0) return currentView() === 'user';
+    if (href.indexOf('view=admin') >= 0) return currentView() !== 'user';
+    return true;
+  }
   function addStyle() {
     if ($('adminQuickNavStyle')) return;
     var st = document.createElement('style');
     st.id = 'adminQuickNavStyle';
     st.textContent =
-      '#adminQuickNav{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:6px 10px;background:var(--primary-soft,#f5ebe1);border:1px solid var(--border,#e3d8cc);border-radius:14px}' +
-      '#adminQuickNav a{display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border:1.5px solid var(--primary,#8b4513);border-radius:999px;background:var(--primary,#8b4513);color:#fff !important;font-weight:700;font-size:.92rem;line-height:1.2;text-decoration:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18);transition:filter .15s,transform .15s}' +
-      '#adminQuickNav a:visited{color:#fff !important}' +
-      '#adminQuickNav a:hover,#adminQuickNav a:focus{filter:brightness(1.12);color:#fff !important;outline:none;transform:translateY(-1px)}';
+      '#adminQuickNav{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;padding:4px;background:var(--primary-soft,#f5ebe1);border:1px solid var(--border,#e3d8cc);border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}' +
+      '#adminQuickNav a{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:0;border-radius:8px;background:transparent;color:var(--text-soft,#6b5544)!important;font-weight:600;font-size:.84rem;line-height:1.15;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}' +
+      '#adminQuickNav a:visited{color:var(--text-soft,#6b5544)!important}' +
+      '#adminQuickNav a:hover{background:var(--secondary,#f3ede7);color:var(--text,#3b2a1d)!important}' +
+      '#adminQuickNav a[aria-current="page"]{background:var(--primary,#8b4513);color:#fff!important;box-shadow:0 2px 10px rgba(0,0,0,.18)}' +
+      '#adminQuickNav a[aria-current="page"]:hover{color:#fff!important;filter:brightness(1.06)}' +
+      '@media(max-width:640px){#adminQuickNav{gap:2px;padding:3px;border-radius:10px}#adminQuickNav a{padding:6px 8px;font-size:.8rem}}';
     document.head.appendChild(st);
   }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -61,6 +78,7 @@
       var a = document.createElement('a');
       a.href = l[1];
       a.textContent = l[0];
+      if (isActive(l[1])) a.setAttribute('aria-current', 'page');
       nav.appendChild(a);
     });
     bar.insertBefore(nav, out || null);
