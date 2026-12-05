@@ -268,7 +268,11 @@
     $('maintUserEmail').textContent = me.email;
     updateSubType();
     setConn('เชื่อมต่อข้อมูลแล้ว', 'success');
-    routeTo(me.canManage ? 'admin' : 'user');
+    var view = '';
+    try { view = new URLSearchParams(location.search).get('view') || ''; } catch (e) {}
+    if (view === 'admin' && me.canManage) routeTo('admin');
+    else if (view === 'user') routeTo('user');
+    else routeTo(me.canManage ? 'admin' : 'user');
   }
 
   /* ---------- user view ---------- */
