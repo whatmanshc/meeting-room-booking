@@ -230,8 +230,15 @@
     $('adminView').classList.toggle('hidden', which !== 'admin');
     $('headerSignOut').classList.remove('hidden');
     if (me && me.canManage) {
-      $('adminLink').classList.toggle('hidden', which === 'admin');
-      $('formLink').classList.toggle('hidden', which !== 'admin');
+      adminLink.classList.toggle('hidden', which === 'admin');
+      formLink.classList.toggle('hidden', which !== 'admin');
+      var reportLink = reportLink;
+      if (reportLink) reportLink.classList.toggle('hidden', false);
+    } else {
+      adminLink.classList.add('hidden');
+      formLink.classList.add('hidden');
+      var reportLink2 = reportLink;
+      if (reportLink2) reportLink2.classList.add('hidden');
     } else {
       $('adminLink').classList.add('hidden');
       $('formLink').classList.add('hidden');
