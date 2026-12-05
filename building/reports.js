@@ -325,22 +325,19 @@
     var total = rows.length;
     var open = 0, progress = 0, done = 0, cancelled = 0, other = 0;
     rows.forEach(function (r) {
-      var s = statusOf(r);
-      var b = statusBucket(s);
+      var b = statusBucket(statusOf(r));
       if (b === 'done') done++;
       else if (b === 'progress') progress++;
       else if (b === 'open') open++;
       else if (b === 'cancelled') cancelled++;
-      else other++; // pending-other bucket (รออะไหล่/รอเคลม/รอเบิก) counts as pending work but shown in 'other' card bucket
+      else other++; // pending-other (รออะไหล่/รอเคลม/รอเบิก) + unknown
     });
-    // show pending-other (waiting parts/claim/withdraw) inside "other" card count as cancelled+otherPending for clarity
-    var pendingOther = 0;
-    rows.forEach(function (r) { var s=statusOf(r); if (isPending(s) && !isOpen(s) && !isProgress(s)) pendingOther++; });
+    var otherCount = total - open - progress - done; // cancelled + pending-other + unknown
     $('sumTotal').textContent = String(total);
     $('sumOpen').textContent = String(open);
     $('sumProgress').textContent = String(progress);
     $('sumDone').textContent = String(done);
-    $('sumOther').textContent = String(cancelled + pendingOther + other);
+    $('sumOther').textContent = String(otherCount);
     $('sumOverdue').textContent = String(overdueCount(rows));
     var avg = avgRepairDays(rows);
     $('sumAvg').textContent = avg == null ? '-' : avg.toFixed(1);
