@@ -1,4 +1,4 @@
-/* Admin quick nav: shows the full menu only to maintenance admins. */
+/* Admin quick nav: full menu for maintenance admins, themed to the site. */
 (function () {
   'use strict';
   var SB = 'https://lkwtutumvdzesuvesbwh.supabase.co';
@@ -12,6 +12,16 @@
   ];
 
   function $(id) { return document.getElementById(id); }
+  function addStyle() {
+    if ($('adminQuickNavStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'adminQuickNavStyle';
+    st.textContent =
+      '#adminQuickNav{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:6px 10px;background:var(--primary-soft,#fee2e2);border:1px solid var(--border,#e2e8f0);border-radius:14px}' +
+      '#adminQuickNav a{display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border:1.5px solid var(--primary,#dc2626);border-radius:999px;background:var(--card,#fff);color:var(--primary,#dc2626);font-weight:600;font-size:.88rem;line-height:1.2;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s}' +
+      '#adminQuickNav a:hover,#adminQuickNav a:focus{background:var(--primary,#dc2626);color:#fff;outline:none}';
+    document.head.appendChild(st);
+  }
   async function token() {
     try { if (window.getApiToken) return await window.getApiToken(); } catch (e) {}
     return localStorage.getItem('supabaseAccessToken') || '';
@@ -29,9 +39,10 @@
     } catch (e) { return false; }
   }
   function show() {
-    if (document.getElementById('adminQuickNav')) return;
+    if ($('adminQuickNav')) return;
     var bar = document.querySelector('.user-bar');
     if (!bar) return;
+    addStyle();
     var name = $('headerUserName');
     var out = $('headerSignOut');
     Array.prototype.forEach.call(bar.children, function (el) {
@@ -40,12 +51,10 @@
     });
     var nav = document.createElement('span');
     nav.id = 'adminQuickNav';
-    nav.style.cssText = 'display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center';
     LINKS.forEach(function (l) {
       var a = document.createElement('a');
       a.href = l[1];
       a.textContent = l[0];
-      a.style.cssText = 'display:inline-flex;align-items:center;padding:5px 9px;border:1px solid #d8c7b8;border-radius:8px;background:#fff;color:#6b3a1f;text-decoration:none;font-size:.82rem;white-space:nowrap';
       nav.appendChild(a);
     });
     bar.insertBefore(nav, out || null);
