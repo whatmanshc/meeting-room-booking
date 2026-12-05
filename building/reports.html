@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -104,10 +104,11 @@
           <div class="summary-card"><div class="num" id="sumOpen">0</div><div class="label">รับเรื่อง</div></div>
           <div class="summary-card"><div class="num" id="sumProgress">0</div><div class="label">กำลังซ่อม</div></div>
           <div class="summary-card"><div class="num" id="sumDone">0</div><div class="label">เสร็จ</div></div>
-          <div class="summary-card"><div class="num" id="sumOther">0</div><div class="label">ยกเลิก/รอเคลม/รอเบิก</div></div>
+          <div class="summary-card"><div class="num" id="sumOther">0</div><div class="label">ยกเลิก/รออะไหล่/รอเคลม/รอเบิก</div></div>
           <div class="summary-card"><div class="num" id="sumOverdue">0</div><div class="label">งานค้างเกิน 7 วัน</div></div>
-          <div class="summary-card"><div class="num" id="sumAvg">-</div><div class="label">เวลาซ่อมเฉลี่ย (วัน)</div></div>
+          <div class="summary-card"><div class="num" id="sumAvg">-</div><div class="label">เวลาเฉลี่ยถึงปิดงาน (วัน)</div></div>
         </div>
+        <p class="muted">หมายเหตุ: “เวลาเฉลี่ยถึงปิดงาน” คำนวณจากวันที่แจ้งถึงวันที่อัปเดตล่าสุดของงานที่ปิดแล้ว (ยังไม่ดึงประวัติ audit ทีละรายการ) · งานค้างเกิน 7 วัน นับเฉพาะงานที่ยังไม่ปิด</p>
       </div>
 
       <div class="split">
@@ -133,7 +134,7 @@
         <div class="report-table-wrap">
           <table class="report-table">
             <thead><tr>
-              <th>รหัส</th><th>วันที่แจ้ง</th><th>ผู้แจ้ง</th><th>อีเมล</th><th>เบอร์</th><th>อาคาร</th><th>ชั้น</th><th>ห้อง/สถานที่</th><th>หมวด</th><th>รายการ</th><th>รายละเอียด</th><th>ความเร่งด่วน</th><th>สถานะ</th><th>วันที่อัปเดต</th><th>วันที่ปิดงาน</th><th>เวลาที่ใช้ (วัน)</th>
+              <th>รหัส</th><th>วันที่แจ้ง</th><th>ผู้แจ้ง</th><th>อีเมล</th><th>เบอร์</th><th>อาคาร</th><th>ชั้น</th><th>ห้อง/สถานที่</th><th>หมวด</th><th>รายการ</th><th>รายละเอียด</th><th>ความเร่งด่วน</th><th>สถานะ</th><th>วันที่อัปเดต</th><th>วันที่ปิดงาน (ประมาณ)</th><th>เวลาถึงปิดงาน (วัน)</th>
             </tr></thead>
             <tbody id="reportRows"></tbody>
           </table>
@@ -141,6 +142,6 @@
       </div>
     </section>
   </main>
-  <script src="reports.js?v=1"></script>
+  <script src="reports.js?v=2"></script>
 </body>
 </html>

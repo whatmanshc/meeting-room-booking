@@ -1,4 +1,4 @@
-﻿/* Building repair reports (admin-only). Read-only: uses building-api list/me/get_audit. */
+/* Building repair reports (admin-only). Read-only: uses building-api list/me/get_audit. */
 (function () {
   'use strict';
 
@@ -38,6 +38,28 @@
     if (isNaN(d.getTime())) return '';
     return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
   }
+  function isoDate(v) {
+    if (!v) return '';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return '';
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var da = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + da;
+  }
+  function isoTime(v) {
+    if (!v) return '';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return '';
+    var hh = String(d.getHours()).padStart(2, '0');
+    var mm = String(d.getMinutes()).padStart(2, '0');
+    return hh + ':' + mm;
+  }
+  function isoDateTime(v) {
+    var d = isoDate(v); var t = isoTime(v);
+    if (!d) return '';
+    return t ? (d + ' ' + t) : d;
+  }
   function dayKey(v) {
     if (!v) return '';
     var d = new Date(v);
@@ -48,11 +70,27 @@
     return y + '-' + m + '-' + da;
   }
   function statusOf(r) { return String((r && (r.status || r.Status)) || '').trim(); }
-  function isDone(s) { return s === 'เสร็จ'; }
-  function isOpen(s) { return s === 'รับเรื่อง'; }
-  function isProgress(s) { return s === 'กำลังซ่อม'; }
-  function isOther(s) { return s && !isDone(s) && !isOpen(s) && !isProgress(s); }
   function norm(s) { return String(s || '').trim().toLowerCase(); }
+  // status groups (consistent across cards/table/overdue/avg)
+  var DONE = { 'เสร็จ':1, 'เรียบร้อย':1, 'ไม่เรียบร้อย':1 };
+  var OPEN = { 'รับเรื่อง':1 };
+  var PROGRESS = { 'กำลังซ่อม':1, 'ตรวจสอบ':1 };
+  var PENDING = { 'รับเรื่อง':1, 'ตรวจสอบ':1, 'กำลังซ่อม':1, 'รออะไหล่':1, 'รออะไหล่/ข้อมูล':1, 'รอเคลม':1, 'รอเบิก':1 };
+  var CANCELLED = { 'ยกเลิก':1 };
+  function isDone(s) { return !!DONE[s]; }
+  function isOpen(s) { return !!OPEN[s]; }
+  function isProgress(s) { return !!PROGRESS[s]; }
+  function isPending(s) { return !!PENDING[s]; }
+  function isCancelled(s) { return !!CANCELLED[s]; }
+  function isClosed(s) { return isDone(s) || isCancelled(s); }
+  function statusBucket(s) {
+    if (isDone(s)) return 'done';
+    if (isOpen(s)) return 'open';
+    if (isProgress(s)) return 'progress';
+    if (isCancelled(s)) return 'cancelled';
+    if (isPending(s)) return 'pending';
+    return 'other';
+  }
 
   function setConn(msg, err) {
     var el = $('connStatus');
@@ -72,7 +110,10 @@
     try {
       if (session && session.access_token) localStorage.setItem(KEYS.access, session.access_token);
       if (session && session.refresh_token) localStorage.setItem(KEYS.refresh, session.refresh_token);
-      if (session && session.expires_at) localStorage.setItem(KEYS.expires, String(session.expires_at));
+      // keep ms like building/app.js (Date.now() + expires_in*1000)
+      var expiresIn = Number(session && (session.expires_in || session.expiresIn) || 3600);
+      var expiresAtMs = Date.now() + (expiresIn * 1000);
+      localStorage.setItem(KEYS.expires, String(expiresAtMs));
       if (profile && profile.email) localStorage.setItem(KEYS.email, profile.email);
       if (profile && (profile.name || profile.full_name)) localStorage.setItem(KEYS.name, profile.name || profile.full_name);
       if (profile && (profile.picture || profile.avatar_url)) localStorage.setItem(KEYS.picture, profile.picture || profile.avatar_url);
@@ -104,8 +145,11 @@
       access = localStorage.getItem(KEYS.access) || '';
       expiresAt = Number(localStorage.getItem(KEYS.expires) || '0');
     } catch (e) { access = ''; expiresAt = 0; }
-    var now = Math.floor(Date.now() / 1000);
-    if (access && expiresAt > now + 60) return access;
+    // expiresAt stored as ms (same as building/app.js)
+    var now = Date.now();
+    // tolerate legacy seconds value if present
+    if (expiresAt > 0 && expiresAt < 1000000000000) expiresAt = expiresAt * 1000;
+    if (access && expiresAt > now + 60000) return access;
     if (!refreshInFlight) refreshInFlight = refreshAccessToken().finally(function () { refreshInFlight = null; });
     return refreshInFlight;
   }
@@ -204,9 +248,9 @@
     var evs = AUDIT[r.request_id] || [];
     for (var i = evs.length - 1; i >= 0; i--) {
       var s = String((evs[i] && (evs[i].to_status || evs[i].status)) || '').trim();
-      if (isDone(s) || isOther(s)) return evs[i].created_at || evs[i].changed_at || null;
+      if (isClosed(s)) return evs[i].created_at || evs[i].changed_at || null;
     }
-    if (isDone(statusOf(r)) || isOther(statusOf(r))) return r.updated_at || null;
+    if (isClosed(statusOf(r))) return r.updated_at || null;
     return null;
   }
 
@@ -223,7 +267,7 @@
     var n = 0;
     rows.forEach(function (r) {
       var s = statusOf(r);
-      if (isDone(s) || isOther(s)) return;
+      if (isClosed(s)) return; // only open/pending jobs count as overdue
       var t = r.created_at ? new Date(r.created_at).getTime() : NaN;
       if (isFinite(t) && (now - t) > 7 * 86400000) n += 1;
     });
@@ -250,7 +294,7 @@
       map[k].total += 1;
       var s = statusOf(r);
       if (isDone(s)) map[k].done += 1;
-      else if (!isOther(s)) map[k].pending += 1;
+      else if (!isClosed(s)) map[k].pending += 1; // pending = not closed
     });
     return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
       if (b.total !== a.total) return b.total - a.total;
@@ -279,19 +323,24 @@
     });
 
     var total = rows.length;
-    var open = 0, progress = 0, done = 0, other = 0;
+    var open = 0, progress = 0, done = 0, cancelled = 0, other = 0;
     rows.forEach(function (r) {
       var s = statusOf(r);
-      if (isDone(s)) done++;
-      else if (isProgress(s)) progress++;
-      else if (isOpen(s)) open++;
-      else other++;
+      var b = statusBucket(s);
+      if (b === 'done') done++;
+      else if (b === 'progress') progress++;
+      else if (b === 'open') open++;
+      else if (b === 'cancelled') cancelled++;
+      else other++; // pending-other bucket (รออะไหล่/รอเคลม/รอเบิก) counts as pending work but shown in 'other' card bucket
     });
+    // show pending-other (waiting parts/claim/withdraw) inside "other" card count as cancelled+otherPending for clarity
+    var pendingOther = 0;
+    rows.forEach(function (r) { var s=statusOf(r); if (isPending(s) && !isOpen(s) && !isProgress(s)) pendingOther++; });
     $('sumTotal').textContent = String(total);
     $('sumOpen').textContent = String(open);
     $('sumProgress').textContent = String(progress);
     $('sumDone').textContent = String(done);
-    $('sumOther').textContent = String(other);
+    $('sumOther').textContent = String(cancelled + pendingOther + other);
     $('sumOverdue').textContent = String(overdueCount(rows));
     var avg = avgRepairDays(rows);
     $('sumAvg').textContent = avg == null ? '-' : avg.toFixed(1);
@@ -357,14 +406,15 @@
     var rows = ALL.filter(function (r) { return matchRow(r, f); }).sort(function (a, b) {
       return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
     });
-    var header = ['รหัสงาน','วันที่แจ้ง','ผู้แจ้ง','อีเมล','เบอร์โทร','อาคาร','ชั้น','ห้อง/สถานที่','หมวด','รายการ','รายละเอียด','ความเร่งด่วน','สถานะ','วันที่อัปเดต','วันที่ปิดงาน','เวลาที่ใช้(วัน)','ประวัติสถานะ'];
+    var header = ['รหัสงาน','วันที่แจ้ง','เวลาแจ้ง','ผู้แจ้ง','อีเมล','เบอร์โทร','อาคาร','ชั้น','ห้อง/สถานที่','หมวด','รายการ','รายละเอียด','ความเร่งด่วน','สถานะ','วันที่อัปเดต','วันที่ปิดงาน(ประมาณ)','เวลาถึงปิดงาน(วัน)'];
     var lines = [header.map(csvEscape).join(',')];
     rows.forEach(function (r) {
       var close = closedAt(r);
       var dur = durationDays(r);
       var line = [
         r.request_id || r.id || '',
-        fmtDate(r.created_at),
+        isoDate(r.created_at),
+        isoTime(r.created_at),
         r.requester_name || '',
         r.requester_email || '',
         r.phone || '',
@@ -376,13 +426,13 @@
         r.detail || '',
         r.urgency || '',
         statusOf(r),
-        fmtDate(r.updated_at),
-        fmtDate(close),
-        dur == null ? '' : dur.toFixed(2),
-        auditSummary(r.request_id)
+        isoDateTime(r.updated_at),
+        close ? isoDateTime(close) : '',
+        dur == null ? '' : dur.toFixed(2)
       ].map(csvEscape).join(',');
       lines.push(line);
     });
+    // UTF-8 BOM for Excel
     var bom = '\uFEFF';
     var blob = new Blob([bom + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
     var url = URL.createObjectURL(blob);
