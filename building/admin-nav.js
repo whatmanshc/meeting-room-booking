@@ -17,8 +17,9 @@
     st.id = 'adminQuickNavStyle';
     st.textContent =
       '#adminQuickNav{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:6px 10px;background:var(--primary-soft,#f5ebe1);border:1px solid var(--border,#e3d8cc);border-radius:14px}' +
-      '#adminQuickNav a{display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border:1.5px solid var(--primary,#8b4513);border-radius:999px;background:var(--primary,#8b4513);color:#fff;font-weight:700;font-size:.92rem;line-height:1.2;text-decoration:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18);transition:filter .15s,transform .15s}' +
-      '#adminQuickNav a:hover,#adminQuickNav a:focus{filter:brightness(1.12);color:#fff;outline:none;transform:translateY(-1px)}';
+      '#adminQuickNav a{display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border:1.5px solid var(--primary,#8b4513);border-radius:999px;background:var(--primary,#8b4513);color:#fff !important;font-weight:700;font-size:.92rem;line-height:1.2;text-decoration:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18);transition:filter .15s,transform .15s}' +
+      '#adminQuickNav a:visited{color:#fff !important}' +
+      '#adminQuickNav a:hover,#adminQuickNav a:focus{filter:brightness(1.12);color:#fff !important;outline:none;transform:translateY(-1px)}';
     document.head.appendChild(st);
   }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
