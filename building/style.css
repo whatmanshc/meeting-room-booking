@@ -91,3 +91,6 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:8px}
   #adminView td{overflow-wrap:anywhere}
   #adminView td.nowrap{white-space:normal}
 }
+
+/* Hide legacy admin links; the admin toolbar provides them. */
+#adminLink, #consoleLink, #reportLink, .user-bar > a[href="admin-console.html"], .user-bar > a[href="reports.html"] { display:none !important; }

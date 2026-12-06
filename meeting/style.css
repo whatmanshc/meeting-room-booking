@@ -564,3 +564,5 @@ label {
   .card { padding: 12px; }
   .form-grid { gap: 8px; }
 }
+/* Hide legacy admin links; the admin toolbar provides them. */
+#adminConsoleLink, #adminLink, #consoleLink, .user-bar > a[href="admin.html"], .user-bar > a[href="admin-console.html"], .user-bar > a[href="reports.html"] { display:none !important; }
