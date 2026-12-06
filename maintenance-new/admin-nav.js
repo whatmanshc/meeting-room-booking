@@ -25,6 +25,7 @@
     var st = document.createElement('style');
     st.id = 'adminQuickNavStyle';
     st.textContent =
+      '.user-bar.admin-quick-active > :not(#headerUserName):not(#adminQuickNav):not(#headerSignOut){display:none!important}' +
       '#adminQuickNav{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;padding:4px;background:var(--primary-soft,#fee2e2);border:1px solid var(--border,#e2e8f0);border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}' +
       '#adminQuickNav a{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:0;border-radius:8px;background:transparent;color:var(--text-soft,#475569)!important;font-weight:600;font-size:.84rem;line-height:1.15;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}' +
       '#adminQuickNav a:visited{color:var(--text-soft,#475569)!important}' +
@@ -55,6 +56,7 @@
     var bar = document.querySelector('.user-bar');
     if (!bar) return;
     addStyle();
+    bar.classList.add('admin-quick-active');
     var name = $('headerUserName');
     var out = $('headerSignOut');
     Array.prototype.forEach.call(bar.children, function (el) {
