@@ -103,26 +103,6 @@
     })();
   </script>
   <script src="session.js?v=7"></script>
-  <script>
-    (async function () {
-      try {
-        let token = null;
-        if (window.getApiToken) { try { token = await window.getApiToken(); } catch (e) {} }
-        if (!token) { token = localStorage.getItem('supabaseAccessToken'); }
-        if (!token) return;
-        const SUPABASE_URL = 'https://lkwtutumvdzesuvesbwh.supabase.co';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxrd3R1dHVtdmR6ZXN1dmVzYndoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTYwMDEsImV4cCI6MjExMTczMjAwMX0.cELDAyEkCP0wATWCLMQdzlhba-92UgoVxGZNtdgOBGE';
-        const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/maintenance_admin_list', { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: '{}' });
-        if (!res.ok) return;
-        const list = await res.json();
-        const isAdmin = !!(list && list.length > 0);
-        const al = document.getElementById('adminLink');
-        if (al) al.style.display = isAdmin ? 'inline-block' : 'none';
-        const acl = document.getElementById('adminConsoleLink');
-        if (acl) acl.style.display = isAdmin ? 'inline-block' : 'none';
-      } catch (e) {}
-    })();
-  </script>
   <script src="maintenance.js?v=17"></script>
   <script src="admin-nav.js?v=6"></script>
 </body>
