@@ -40,9 +40,6 @@
           <label>งาน (ประเภทงาน)
             <select id="workType" required onchange="updateSubType()">
               <option value="">-- เลือกงาน --</option>
-              <option value="งานระบบเครือข่าย">งานระบบเครือข่าย</option>
-              <option value="งานติดตั้งอุปกรณ์">งานติดตั้งอุปกรณ์</option>
-              <option value="งานซ่อมบำรุง">งานซ่อมบำรุง</option>
             </select>
           </label>
           <label>ประเภท (รายละเอียด)
@@ -82,27 +79,99 @@
       }
     })();
   </script>
+  <script src="session.js?v=7"></script>
+  <script src="workCatalog.js?v=2"></script>
   <script>
-    // Inline dropdown handler to ensure it works regardless of cache
-    var workSubTypes = {
-      'งานระบบเครือข่าย': ['wifi', 'internet', 'Lan', 'อื่นๆ'],
-      'งานติดตั้งอุปกรณ์': ['คอมพิวเตอร์', 'ทีวี', 'อุปกรณ์ต่อพ่วง', 'เครื่องเสียง', 'printer', 'cctvกล้องวงจรปิด', 'อื่นๆ'],
-      'งานซ่อมบำรุง': ['คอมพิวเตอร์', 'ทีวี', 'อุปกรณ์ต่อพ่วง', 'เครื่องเสียง', 'software', 'cctvกล้องวงจรปิด', 'อื่นๆ']
-    };
-    function updateSubType() {
-      var wt = document.getElementById('workType');
-      var wst = document.getElementById('workSubType');
-      if (wt && wst) {
-        var subs = workSubTypes[wt.value] || [];
-        wst.innerHTML = '<option value="">-- เลือกประเภท --</option>' + subs.map(function(s){ return '<option value="' + s + '">' + s + '</option>'; }).join('');
+    (function () {
+      // ค่าเดิมใช้เป็น fallback กรณีไฟล์ workCatalog.js ยังไม่ถูก deploy
+      // หรือ RPC ใหม่ยังไม่ถูกสร้างในฐานข้อมูล
+      var FALLBACK_TYPES = ['งานระบบเครือข่าย', 'งานติดตั้งอุปกรณ์', 'งานซ่อมบำรุง'];
+      var FALLBACK_SUBS = {
+        'งานระบบเครือข่าย': ['wifi', 'internet', 'Lan', 'อื่นๆ'],
+        'งานติดตั้งอุปกรณ์': ['คอมพิวเตอร์', 'ทีวี', 'อุปกรณ์ต่อพ่วง', 'เครื่องเสียง', 'printer', 'cctvกล้องวงจรปิด', 'อื่นๆ'],
+        'งานซ่อมบำรุง': ['คอมพิวเตอร์', 'ทีวี', 'อุปกรณ์ต่อพ่วง', 'เครื่องเสียง', 'software', 'cctvกล้องวงจรปิด', 'อื่นๆ']
+      };
+
+      function esc(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
       }
-    }
-    (function() {
-      var wt = document.getElementById('workType');
-      if (wt) { wt.addEventListener('change', updateSubType); updateSubType(); }
+
+      window.__workSubMap = {};
+
+      window.updateSubType = function () {
+        var wt = document.getElementById('workType');
+        var wst = document.getElementById('workSubType');
+        if (!wt || !wst) return;
+        var subs = (window.__workSubMap && window.__workSubMap[wt.value]) || [];
+        wst.innerHTML = '<option value="">-- เลือกประเภท --</option>' + subs.map(function (s) {
+          return '<option value="' + esc(s) + '">' + esc(s) + '</option>';
+        }).join('');
+      };
+
+      function fallbackCatalog() {
+        var types = FALLBACK_TYPES.map(function (name, i) {
+          return { id: 'fallback-type-' + i, name: name, is_active: true, sort_order: i + 1 };
+        });
+        var subtypes = [];
+        FALLBACK_TYPES.forEach(function (name, ti) {
+          (FALLBACK_SUBS[name] || []).forEach(function (sub, si) {
+            subtypes.push({ id: 'fallback-sub-' + ti + '-' + si, work_type_id: 'fallback-type-' + ti, name: sub, is_active: true, sort_order: si + 1 });
+          });
+        });
+        return { work_types: types, work_subtypes: subtypes };
+      }
+
+      function applyCatalog(data) {
+        // ใช้ fallback เฉพาะตอนโหลดไม่สำเร็จ ไม่ใช่ตอนแอดมินปิดงานทั้งหมด
+        var hasCatalog = !!(data && Array.isArray(data.work_types));
+        var types = hasCatalog ? data.work_types.filter(function (t) { return t && t.name; }) : [];
+        var subtypes = (hasCatalog && Array.isArray(data.work_subtypes)) ? data.work_subtypes : [];
+        if (!hasCatalog) {
+          data = fallbackCatalog();
+          types = data.work_types;
+          subtypes = data.work_subtypes;
+        }
+
+        var map = {};
+        var nameById = {};
+        types.forEach(function (t) {
+          map[t.name] = [];
+          nameById[String(t.id)] = t.name;
+        });
+        subtypes.forEach(function (s) {
+          var wtName = nameById[String(s && s.work_type_id)];
+          if (wtName && map[wtName] && s && s.name) map[wtName].push(s.name);
+        });
+        window.__workSubMap = map;
+
+        var wt = document.getElementById('workType');
+        if (wt) {
+          var previous = wt.value;
+          wt.innerHTML = '<option value="">-- เลือกงาน --</option>' + types.map(function (t) {
+            return '<option value="' + esc(t.name) + '">' + esc(t.name) + '</option>';
+          }).join('');
+          if (previous && map[previous]) wt.value = previous;
+        }
+        window.updateSubType();
+      }
+
+      (function () {
+        var wt = document.getElementById('workType');
+        if (wt) {
+          wt.addEventListener('change', window.updateSubType);
+          window.updateSubType();
+        }
+
+        if (typeof window.getWorkCatalog === 'function') {
+          window.getWorkCatalog().then(applyCatalog).catch(function () { applyCatalog(fallbackCatalog()); });
+        } else {
+          applyCatalog(fallbackCatalog());
+        }
+      })();
     })();
   </script>
-  <script src="session.js?v=7"></script>
   <script src="maintenance.js?v=17"></script>
   <script src="admin-nav.js?v=6"></script>
 </body>

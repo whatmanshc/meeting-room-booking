@@ -14,6 +14,7 @@
     .stat span { display:block; color:var(--muted); font-size:.9rem; margin-bottom:4px; }
     .stat strong { font-size:1.6rem; color:var(--primary); }
     .table-wrap { overflow-x:auto; }
+    .hidden { display:none !important; }
   </style>
   <link rel="icon" type="image/png" href="/meeting-room-booking/favicon.png" />
 </head>
@@ -21,7 +22,7 @@
   <header>
     <div class="header-logo"><img src="logo_small.png" alt="โลโก้โรงเรียน" /></div>
     <h1>🔐 Admin console</h1>
-    <p class="subtitle">จัดการสิทธิ์ผู้ดูแล · ระบบงานซ่อมบำรุง</p>
+    <p class="subtitle">จัดการสิทธิ์ผู้ดูแลและงาน · ระบบงานซ่อมบำรุง</p>
     <div class="user-bar">
       <span id="headerUserName"></span>
       <a href="../home.html" class="btn-nav" id="homeLink" aria-label="กลับสู่ระบบโรงเรียน" title="กลับสู่ระบบโรงเรียน">🏠 <span class="home-text">ระบบโรงเรียน</span></a>
@@ -53,6 +54,35 @@
             <tbody id="adminRows"><tr><td colspan="3">กำลังโหลด...</td></tr></tbody></table>
         </div>
       </section>
+      <section class="card">
+        <div class="list-header"><h2>จัดการงาน/รายละเอียด</h2></div>
+        <p class="hint" style="margin-top:-4px">เพิ่ม ปิดใช้งาน หรือลบ “งาน” และ “รายละเอียด” ที่ใช้ในหน้าแจ้งซ่อม</p>
+        <form id="workTypeAddForm" class="form-grid" style="margin-bottom:12px">
+          <label>ชื่องาน<input type="text" id="workTypeNameInput" required /></label>
+          <button type="submit" class="btn btn-primary">เพิ่มงาน</button>
+        </form>
+        <form id="workSubTypeAddForm" class="form-grid" style="margin-bottom:12px">
+          <label>งาน<select id="workSubTypeWorkTypeSelect"><option value="">-- เลือกงาน --</option></select></label>
+          <label>ชื่อรายละเอียด<input type="text" id="workSubTypeNameInput" required /></label>
+          <button type="submit" class="btn btn-primary">เพิ่มรายละเอียด</button>
+        </form>
+        <p id="workCatMsg" class="status"></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ชื่องาน</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+            <tbody id="workTypeRows"><tr><td colspan="3">กำลังโหลด...</td></tr></tbody>
+          </table>
+        </div>
+        <label>เลือกงานเพื่อดูรายละเอียด
+          <select id="workTypeFilterSelect"><option value="">-- เลือกงาน --</option></select>
+        </label>
+        <div class="table-wrap" style="margin-top:8px">
+          <table>
+            <thead><tr><th>ชื่อรายละเอียด</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+            <tbody id="workSubTypeRows"><tr><td colspan="3">เลือกงานก่อน</td></tr></tbody>
+          </table>
+        </div>
+      </section>
     </section>
   </main>
   <footer><p>ข้อมูลจัดเก็บในฐานข้อมูลโรงเรียน — อนุญาตเฉพาะบัญชี @shc.ac.th</p></footer>
@@ -66,6 +96,7 @@
   </script>
   <script src="session.js?v=7"></script>
   <script src="admin-console.js?v=2"></script>
+  <script src="admin-console-work.js?v=2"></script>
   <script src="admin-nav.js?v=6"></script>
 </body>
 </html>
