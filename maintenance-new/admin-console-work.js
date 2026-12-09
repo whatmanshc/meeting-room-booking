@@ -201,7 +201,8 @@
     loading = true;
     try {
       try {
-        var data = await rpc('maintenance_admin_work_catalog');
+        // ใช้ RPC สำหรับแอดมินที่คืนรายการที่ปิดใช้งานด้วย เพื่อให้เปิดคืนได้
+        var data = await rpc('maintenance_admin_work_catalog_all');
         if (!data || !Array.isArray(data.work_types)) throw new Error('INVALID_CATALOG');
         catalog = {
           work_types: data.work_types,
